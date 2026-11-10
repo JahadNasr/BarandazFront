@@ -4,7 +4,6 @@ import axios from "axios";
 import {
   getCustomerActiveOfferings,
   type CustomerActiveOffering,
-  type CustomerOffering,
 } from "../../api/customerDashboardApi";
 
 export default function CustomerActiveOfferings() {

@@ -255,11 +255,11 @@ export default function CustomerOfferingsHistory() {
 
                 <tbody className="divide-y divide-[#eeeeea]">
                   {offerings.map((offering, index) => {
-                    const status = getStatusInfo(offering.status);
+                    const status = getStatusInfo(offering.status.toString());
 
                     return (
                       <tr
-                        key={`${offering.productName}-${offering.createdAt}-${index}`}
+                        key={`${offering.productName}-${offering.createDate}-${index}`}
                         className="transition hover:bg-[#fafaf8]"
                       >
                         <td className="px-6 py-5">
@@ -275,14 +275,14 @@ export default function CustomerOfferingsHistory() {
                         </td>
 
                         <td className="px-6 py-5 text-sm text-neutral-600">
-                          {formatDate(offering.createdAt)}
+                          {formatDate(offering.createDate)}
                         </td>
 
                         <td
                           dir="ltr"
                           className="px-6 py-5 text-left text-sm text-neutral-600"
                         >
-                          {formatTime(offering.createdAt)}
+                          {formatTime(offering.createDate)}
                         </td>
 
                         <td className="px-6 py-5">
@@ -302,11 +302,11 @@ export default function CustomerOfferingsHistory() {
             {/* Mobile */}
             <div className="divide-y divide-[#eeeeea] md:hidden">
               {offerings.map((offering, index) => {
-                const status = getStatusInfo(offering.status);
+                const status = getStatusInfo(offering.status.toString());
 
                 return (
                   <div
-                    key={`${offering.productName}-${offering.createdAt}-${index}`}
+                    key={`${offering.productName}-${offering.createDate}-${index}`}
                     className="p-5"
                   >
                     <div className="flex items-start justify-between gap-4">
@@ -332,7 +332,7 @@ export default function CustomerOfferingsHistory() {
                       <span className="text-neutral-500">تاریخ ثبت</span>
 
                       <span className="font-bold">
-                        {formatDate(offering.createdAt)}
+                        {formatDate(offering.createDate)}
                       </span>
                     </div>
                   </div>

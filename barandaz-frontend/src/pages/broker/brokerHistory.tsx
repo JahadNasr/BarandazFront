@@ -133,7 +133,7 @@ export default function BrokerHistory() {
                     <td className="px-5 py-4 text-sm">{offering.quantity}</td>
 
                     <td className="px-5 py-4 text-sm font-bold">
-                      {getStatus(offering.status)}
+                      {getStatus(offering.status.toString())}
                     </td>
 
                     <td className="px-5 py-4 text-sm text-neutral-500">

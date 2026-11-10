@@ -112,20 +112,6 @@ export default function CustomerProfilePage() {
     return `${nationalCode.substring(0, 3)}****${nationalCode.substring(7)}`;
   };
 
-  const maskSheba = (sheba: string) => {
-    if (!sheba) {
-      return "-";
-    }
-
-    if (sheba.length < 10) {
-      return sheba;
-    }
-
-    return `${sheba.substring(0, 7)}********${sheba.substring(
-      sheba.length - 4,
-    )}`;
-  };
-
   if (loading) {
     return (
       <main

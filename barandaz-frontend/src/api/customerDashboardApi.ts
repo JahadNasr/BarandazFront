@@ -33,7 +33,8 @@ export interface CustomerOffering {
   price: number;
   createDate: string;
   status: number | string;
-
+  quantity: number;
+  unit: string;
   id?: string;
 
   supplierBrokerId?: string | null;

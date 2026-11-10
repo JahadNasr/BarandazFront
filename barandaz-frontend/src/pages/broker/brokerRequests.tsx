@@ -410,9 +410,7 @@ function RequestCard({
   formatWeight,
   formatId,
   onApprove,
-  onReject,
   onModification,
-  onDelete,
 }: {
   request: OfferingRequest;
   formatPrice: (value: number) => string;
