@@ -1,0 +1,57 @@
+@import "./styles/fonts.css";
+@import "./styles/talar.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* فونت و رنگ پایه از دیزاین‌سیستم تالار حراج (talar.css) */
+html,
+body {
+  font-family: var(--font-fa);
+}
+
+input,
+select,
+textarea,
+button {
+  font-family: inherit;
+}
+
+/* Tabular Numbers برای اعداد */
+.tabular-nums {
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+}
+
+/* اسکرول‌بار سفارشی */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f5;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d5d6e0;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9a9cab;
+}
+
+/* انیمیشن چراغ زنده */
+@keyframes ping-slow {
+  75%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+.animate-ping-slow {
+  animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}

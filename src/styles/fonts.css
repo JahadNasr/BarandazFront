@@ -1,0 +1,15 @@
+/* --------------------------------------------------------------
+   فونت فارسی پروژه: A Iranian Sans (از فایل ارسالی شما، لوکال)
+   فایل تک‌وزنه (Regular) است و در src/assets/fonts نگهداری می‌شود؛
+   وزن‌های سنگین‌تر (600 تا 900) توسط مرورگر به‌صورت synthetic bold
+   رندر می‌شوند. اگر در آینده وزن‌های دیگر را تهیه کردید کافی است
+   @font-face جدید با font-weight مربوطه به همین فایل اضافه کنید.
+   -------------------------------------------------------------- */
+
+@font-face {
+  font-family: 'A Iranian Sans';
+  src: url('../assets/fonts/A-IranianSans.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
