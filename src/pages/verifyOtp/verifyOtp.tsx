@@ -1,12 +1,17 @@
 import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { ArrowRight, Gavel, MessageSquareDot } from "lucide-react";
 import { requestOtp, verifyOtp } from "../../api/authApi";
 
 interface LocationState {
   phoneNumber?: string;
 }
 
+/*
+ * صفحه تأیید کد — بازطراحی با کلاس‌های دیزاین‌سیستم «تالار حراج» (talar.css).
+ * منطق (ذخیره توکن‌ها و مسیریابی بر اساس نقش) بدون تغییر حفظ شده است.
+ */
 export default function VerifyOtp() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -35,8 +40,6 @@ export default function VerifyOtp() {
       setIsLoading(true);
 
       const auth = await verifyOtp(phoneNumber, otpCode);
-
-      console.log(auth);
 
       if (!auth.userId || auth.userId.trim() === "") {
         throw new Error(
@@ -97,7 +100,11 @@ export default function VerifyOtp() {
       if (err instanceof Error && !axios.isAxiosError(err)) {
         setError(err.message);
       } else if (axios.isAxiosError(err) && err.response?.status === 400) {
-        setError("کد تأیید یا اطلاعات واردشده معتبر نیست.");
+        setError(
+          err.message && err.message !== "Bad Request"
+            ? err.message
+            : "کد تأیید یا اطلاعات واردشده معتبر نیست.",
+        );
       } else {
         setError("ارتباط با سرور برقرار نشد. لطفاً دوباره تلاش کنید.");
       }
@@ -119,7 +126,11 @@ export default function VerifyOtp() {
     } catch (err: unknown) {
       console.error("Resend OTP failed:", err);
 
-      setError("ارسال مجدد کد ناموفق بود. دوباره تلاش کنید.");
+      setError(
+        err instanceof Error && err.message
+          ? `ارسال مجدد کد ناموفق بود: ${err.message}`
+          : "ارسال مجدد کد ناموفق بود. دوباره تلاش کنید.",
+      );
     } finally {
       setIsResending(false);
     }
@@ -129,139 +140,167 @@ export default function VerifyOtp() {
     return (
       <main
         dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#F6F6F9] p-6"
+        className="flex min-h-screen items-center justify-center p-6"
+        style={{ background: "var(--bg)", fontFamily: "var(--font-fa)" }}
       >
-        <section className="w-full max-w-md rounded-3xl border border-[#E9E9EF] bg-white p-8 text-center shadow-xl">
-          <h1 className="text-xl font-black text-[#2F2F38]">
-            شماره موبایل یافت نشد
-          </h1>
+        <section className="auth-card" style={{ maxWidth: 420 }}>
+          <div className="auth-strip" />
 
-          <p className="mt-3 text-sm leading-7 text-[#6F7180]">
-            برای ادامه فرایند احراز هویت، ابتدا شماره موبایل خود را وارد کنید.
-          </p>
+          <div className="auth-body text-center">
+            <h1 className="auth-title" style={{ fontSize: 17 }}>
+              شماره موبایل یافت نشد
+            </h1>
 
-          <button
-            type="button"
-            onClick={() => navigate("/login", { replace: true })}
-            className="mt-6 w-full rounded-xl bg-[#FF9828] px-6 py-3 font-bold text-white transition hover:bg-[#EF7D00]"
-          >
-            بازگشت به ورود
-          </button>
+            <p className="auth-sub">
+              برای ادامه فرایند احراز هویت، ابتدا شماره موبایل خود را وارد کنید.
+            </p>
+
+            <button
+              type="button"
+              onClick={() => navigate("/login", { replace: true })}
+              className="btn btn-primary auth-btn"
+              style={{ marginTop: 18 }}
+            >
+              بازگشت به ورود
+            </button>
+          </div>
         </section>
       </main>
     );
   }
 
   return (
-    <main
-      dir="rtl"
-      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F6F6F9] px-5 py-10 text-[#2F2F38]"
-      style={{
-        fontFamily: "var(--font-fa)",
-      }}
-    >
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[#2F2F38]" />
+    <main dir="rtl" className="auth-wrap" style={{ fontFamily: "var(--font-fa)" }}>
+      <div className="announce">
+        کد تأیید تا <b>۲ دقیقه</b> اعتبار دارد؛ در صورت دریافت نشدن از دکمه
+        «ارسال مجدد کد» استفاده کنید.
+      </div>
 
-      <section className="relative z-10 w-full max-w-md overflow-hidden rounded-3xl border border-[#E9E9EF] bg-white shadow-2xl">
-        <div className="h-1.5 bg-[#FF9828]" />
+      <div className="auth-shell">
+        <div>
+          <section className="auth-card">
+            <div className="auth-strip" />
 
-        <div className="p-6 sm:p-9">
-          <div className="mb-8">
-            <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF9828] text-xl font-black">
-              ب
-            </div>
+            <div className="auth-body">
+              {/* برند */}
+              <div className="auth-brand">
+                <span className="brand-mark">
+                  <Gavel className="ic" />
+                </span>
 
-            <p className="text-xs font-bold text-[#C77700]">احراز هویت امن</p>
+                <span className="brand-txt">
+                  <b>تالار حراج برانداز</b>
+                  <small>بازار معاملات محصولات کشاورزی</small>
+                </span>
+              </div>
 
-            <h1 className="mt-3 text-2xl font-black">تأیید شماره موبایل</h1>
-
-            <p className="mt-3 text-sm leading-7 text-[#6F7180]">
-              کد تأیید ارسال‌شده به شماره زیر را وارد کنید.
-            </p>
-
-            <div className="mt-5 flex items-center justify-between rounded-xl bg-[#F6F6F9] p-4">
-              <span dir="ltr" className="font-bold">
-                {phoneNumber}
+              <span
+                className="status-tag st-open"
+                style={{ marginBottom: 10 }}
+              >
+                <i />
+                احراز هویت امن
               </span>
 
-              <button
-                type="button"
-                onClick={() => navigate("/login")}
-                className="text-xs font-bold text-[#8A5300] hover:underline"
-              >
-                ویرایش شماره
-              </button>
-            </div>
-          </div>
+              <h1 className="auth-title">تأیید شماره موبایل</h1>
 
-          <form onSubmit={handleVerify} className="space-y-5">
-            <div>
-              <label htmlFor="otpCode" className="mb-3 block text-sm font-bold">
-                کد تأیید ۶ رقمی
-              </label>
-
-              <input
-                id="otpCode"
-                name="otpCode"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                dir="ltr"
-                autoFocus
-                maxLength={6}
-                value={otpCode}
-                onChange={(event) => {
-                  setOtpCode(event.target.value.replace(/\D/g, "").slice(0, 6));
-
-                  setError("");
-                }}
-                placeholder="••••••"
-                disabled={isLoading}
-                className="h-[68px] w-full rounded-2xl border-2 border-[#E9E9EF] bg-[#FAFAFC] text-center text-2xl font-black tracking-[0.7em] outline-none transition focus:border-[#EF7D00] focus:ring-4 focus:ring-[#FF9828]/15 disabled:opacity-60"
-              />
-            </div>
-
-            {error && (
-              <p
-                role="alert"
-                className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm leading-7 text-red-700"
-              >
-                {error}
+              <p className="auth-sub">
+                کد تأیید ۶ رقمی ارسال‌شده به شماره زیر را وارد کنید.
               </p>
-            )}
 
-            {message && (
-              <p
-                role="status"
-                className="rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-              >
-                {message}
-              </p>
-            )}
+              <div className="auth-phone-chip">
+                <b className="num">{phoneNumber}</b>
 
-            <button
-              type="submit"
-              disabled={isLoading || otpCode.length !== 6}
-              className="w-full rounded-2xl bg-[#FF9828] px-5 py-4 font-extrabold text-white transition hover:bg-[#EF7D00] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isLoading ? "در حال بررسی..." : "تأیید و ورود"}
-            </button>
-          </form>
+                <button
+                  type="button"
+                  onClick={() => navigate("/login")}
+                  className="btn btn-ghost"
+                  style={{ padding: "6px 12px", fontSize: 11.5 }}
+                >
+                  ویرایش شماره
+                </button>
+              </div>
 
-          <div className="mt-7 border-t border-[#F1F1F5] pt-6 text-center">
-            <p className="text-sm text-[#6F7180]">کد تأیید را دریافت نکردید؟</p>
+              <form onSubmit={handleVerify} style={{ marginTop: 20 }}>
+                <label htmlFor="otpCode" className="auth-label">
+                  کد تأیید ۶ رقمی
+                </label>
 
-            <button
-              type="button"
-              onClick={handleResend}
-              disabled={isResending || isLoading}
-              className="mt-3 rounded-lg px-3 py-2 font-bold text-[#8A5300] transition hover:bg-[#FFF3E5] disabled:opacity-50"
-            >
-              {isResending ? "در حال ارسال..." : "ارسال مجدد کد"}
-            </button>
-          </div>
+                <div className="auth-field">
+                  <input
+                    id="otpCode"
+                    name="otpCode"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    dir="ltr"
+                    autoFocus
+                    maxLength={6}
+                    value={otpCode}
+                    onChange={(event) => {
+                      setOtpCode(event.target.value.replace(/\D/g, "").slice(0, 6));
+                      setError("");
+                    }}
+                    placeholder="••••••"
+                    disabled={isLoading}
+                    className="otp-input num"
+                  />
+                </div>
+
+                {error && (
+                  <p role="alert" className="auth-error" style={{ marginTop: 12 }}>
+                    <span aria-hidden="true">!</span>
+                    <span>{error}</span>
+                  </p>
+                )}
+
+                {message && (
+                  <p role="status" className="auth-ok" style={{ marginTop: 12 }}>
+                    <span aria-hidden="true">✓</span>
+                    <span>{message}</span>
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={isLoading || otpCode.length !== 6}
+                  className="btn btn-primary auth-btn"
+                  style={{ marginTop: 18 }}
+                >
+                  {isLoading ? "در حال بررسی..." : "تأیید و ورود"}
+                </button>
+              </form>
+
+              <div className="auth-alt">
+                کد تأیید را دریافت نکردید؟{" "}
+                <button
+                  type="button"
+                  onClick={handleResend}
+                  disabled={isResending || isLoading}
+                >
+                  {isResending ? "در حال ارسال..." : "ارسال مجدد کد"}
+                </button>
+              </div>
+
+              <div className="auth-note" style={{ marginTop: 16 }}>
+                <MessageSquareDot className="ic" />
+                <p>
+                  برای اصلاح شماره، از دکمه{" "}
+                  <ArrowRight
+                    className="ic"
+                    style={{ width: 12, height: 12, verticalAlign: "middle" }}
+                  />{" "}
+                  «ویرایش شماره» استفاده کنید.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <p className="auth-foot" style={{ marginTop: 14 }}>
+            در صورت بروز مشکل در دریافت کد، با پشتیبانی تالار حراج تماس بگیرید.
+          </p>
         </div>
-      </section>
+      </div>
     </main>
   );
 }

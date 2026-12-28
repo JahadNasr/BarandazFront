@@ -4,6 +4,7 @@ import CustomerRegistration from "./pages/customerRegistration/customerRegistrat
 import Login from "./pages/login/login";
 import VerifyOtp from "./pages/verifyOtp/verifyOtp";
 import Market from "./pages/market/market";
+import OfferingDetail from "./pages/offeringDetail/offeringDetail";
 import EditOffering from "./pages/seller/editOffering";
 import BrokerRegistration from "./pages/brokerRegistration/brokerRegistration";
 
@@ -39,6 +40,8 @@ function App() {
       <Route path="/verify-otp" element={<VerifyOtp />} />
 
       <Route path="/market" element={<Market />} />
+
+      <Route path="/offering/:id" element={<OfferingDetail />} />
 
       <Route path="/customer/register" element={<CustomerRegistration />} />
 

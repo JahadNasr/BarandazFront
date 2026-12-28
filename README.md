@@ -1,32 +1,40 @@
-# React + TypeScript + Vite
+# برانداز — فرانت‌اند تالار حراج (React + Vite + TS)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+این شاخه (`zai-review-fixes`) مجموعه اصلاحات عیب‌یابی و هم‌ترازسازی طراحی است.
 
-Currently, two official plugins are available:
+## ۱) چه چیزهایی اصلاح شد؟
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| # | مشکل | اصلاح |
+|---|------|-------|
+| ۱ | بعد از ورود، هیچ سرویسی کار نمی‌کرد | axios حالا توکن JWT را در هدر `Authorization: Bearer ...` به همه درخواست‌ها اضافه می‌کند |
+| ۲ | «ارتباط با سرور برقرار نشد» در توسعه | پروکسی Vite به‌جای `https://localhost:7175` به `http://localhost:5281` (پروفایل پیش‌فرض `dotnet run`) وصل می‌شود؛ با `VITE_PROXY_TARGET` قابل تغییر |
+| ۳ | پیام خطاهای واقعی سرور دیده نمی‌شد | interceptor حالا همه ساختارهای خطای بک‌اند را می‌خواند (`{message}` / `{error:{message}}` / `{errors:[...]}`) |
+| ۴ | طراحی خارج از دیزاین‌سیستم | لاگین و تأیید کد با کلاس‌های `talar.css` بازطراحی شدند (نوار announce، کارت برند، فیلد RTL، OTP فارسی) |
+| ۵ | تابلو فاقد اجزای طرح | نوار اعلان، جستجوی هدر، فیلتر وضعیت‌ها (همه/فعال/بخشی رزرو/فروخته)، کد عرضه `TH-…`، بازه ±۱۰٪، ستون زمان حراج با **شمارش معکوس زنده**، چیپ کهربایی «بخشی رزرو شده»، واحد **تومان** |
+| ۶ | صفحه جزئیات عرضه وجود نداشت | `/offering/:id` جدید: شناسنامه تولید، وضعیت حجم معامله، قواعد معامله (±۱۰٪، جریمه ۳٪، تسویه ۱۰ روزه)، پنل خرید دو مرحله‌ای با مودال تأیید و کد رهگیری `TH-…-TRK-…` |
+| ۷ | ناهماهنگی واحد پول | همه «ریال»ها به «تومان» یکدست شد |
 
-## React Compiler
+## ۲) اجرا
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev      # http://localhost:5173
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+بک‌اند:
+```bash
+# در ریپوی Barandaz (شاخه zai-review-fixes)
+dotnet run --project src/API/Barandaz.API --launch-profile http
+# → http://localhost:5281
+```
+
+## ۳) تست ورود
+
+1. `http://localhost:5173/login` → شماره موبایل → دریافت کد
+2. اگر بک‌اند روی `"Sms:Provider": "Fake"` باشد، کد در **کنسول سرور** چاپ می‌شود؛ اگر ParsGreen باشد پیامک واقعی می‌آید
+3. کد ۶ رقمی → تأیید → ورود به تابلو/پنل
+
+## ۴) نکات
+
+- `VITE_API_BASE_URL` برای Production در `.env.example` نمونه دارد.
+- شمارش معکوس از فیلد جدید `auctionEndTime` در `GET /api/Board` می‌آید (در بک‌اند این برنچ اضافه شده).

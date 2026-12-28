@@ -254,7 +254,7 @@ export default function CustomerWalletPage() {
                       {formatMoney(wallet.balance)}
                     </p>
 
-                    <p className="mt-3 text-sm text-neutral-400">ریال</p>
+                    <p className="mt-3 text-sm text-neutral-400">تومان</p>
                   </div>
 
                   <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FF9828] text-2xl">
@@ -419,7 +419,7 @@ export default function CustomerWalletPage() {
                                 </span>
 
                                 <span className="mr-1 text-xs text-neutral-400">
-                                  ریال
+                                  تومان
                                 </span>
                               </td>
 
@@ -433,7 +433,7 @@ export default function CustomerWalletPage() {
                                 </span>
 
                                 <span className="mr-1 text-xs text-neutral-400">
-                                  ریال
+                                  تومان
                                 </span>
                               </td>
 

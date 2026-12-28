@@ -465,7 +465,7 @@ function RequestCard({
         <InfoBox
           icon={<Coins className="h-4 w-4" />}
           label="قیمت پایه"
-          value={`${formatPrice(request.basePrice)} ریال`}
+          value={`${formatPrice(request.basePrice)} تومان`}
         />
 
         <InfoBox
@@ -660,7 +660,7 @@ function ActionModal({
               </span>
 
               <span className="text-sm font-black">
-                {formatPrice(request.basePrice)} ریال
+                {formatPrice(request.basePrice)} تومان
               </span>
             </div>
 

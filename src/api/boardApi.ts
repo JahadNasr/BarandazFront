@@ -8,6 +8,9 @@ export interface BoardOffering {
   basePrice: number;
   supplierName: string;
   creationDate: string;
+  auctionEndTime?: string | null;
+  availableWeight?: number;
+  minimumOrderWeight?: number;
   status: number;
 }
 

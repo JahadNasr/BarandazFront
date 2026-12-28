@@ -25,7 +25,7 @@ export default function BrokerRegistration() {
   const [loading, setLoading] = useState(false);
 
   const inputClass =
-    "w-full rounded-xl border border-[#E9E9EF] bg-[#FAFAFC] px-4 py-3 text-right text-[#2F2F38] outline-none transition placeholder:text-neutral-400 focus:border-[#EF7D00] focus:ring-2 focus:ring-yellow-200";
+    "w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3 text-right text-[var(--ink)] outline-none transition placeholder:text-neutral-400 focus:border-[var(--orange-deep)] focus:ring-2 focus:ring-[#FFD9B0]";
 
   const clearError = () => {
     if (error) {
@@ -169,13 +169,13 @@ export default function BrokerRegistration() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#F6F6F9] px-4 py-8 text-[#2F2F38] sm:py-12"
+      className="min-h-screen bg-[var(--bg)] px-4 py-8 text-[var(--ink)] sm:py-12"
       style={{ fontFamily: "var(--font-fa)" }}
     >
       <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl bg-white shadow-xl shadow-black/5">
         <div className="grid md:grid-cols-[0.85fr_1.15fr]">
           {/* Sidebar */}
-          <section className="relative overflow-hidden bg-[#2F2F38] p-7 text-white sm:p-10">
+          <section className="relative overflow-hidden bg-[var(--navy)] p-7 text-white sm:p-10">
             <div className="absolute -left-16 -top-16 h-48 w-48 rounded-full border-[30px] border-yellow-400/10" />
 
             <button
@@ -187,7 +187,7 @@ export default function BrokerRegistration() {
             </button>
 
             <div className="relative">
-              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF9828] text-2xl font-black text-white">
+              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--orange)] text-2xl font-black text-white">
                 ب
               </div>
 
@@ -450,7 +450,7 @@ export default function BrokerRegistration() {
                       className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition ${
                         status === option.value
                           ? "border-yellow-400 bg-yellow-50"
-                          : "border-[#E9E9EF] hover:border-neutral-300"
+                          : "border-[var(--line)] hover:border-neutral-300"
                       }`}
                     >
                       <input
@@ -503,7 +503,7 @@ export default function BrokerRegistration() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-xl bg-[#FF9828] px-5 py-4 font-black text-white transition hover:bg-[#EF7D00] disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-xl bg-[var(--orange)] px-5 py-4 font-black text-white transition hover:bg-[var(--orange-deep)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? "در حال ثبت اطلاعات..." : "ثبت‌نام کارگزار"}
               </button>

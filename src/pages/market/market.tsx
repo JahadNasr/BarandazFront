@@ -5,11 +5,17 @@ import {
   Gavel,
   LogIn,
   Package,
+  Search,
   Sprout,
   Store,
   UserPlus,
+  Timer,
 } from "lucide-react";
 import { getBoardOfferings, type BoardOffering } from "../../api/boardApi";
+
+/* ------------------------------------------------------------------
+ * قالب‌بندی اعداد فارسی
+ * ------------------------------------------------------------------ */
 
 const formatNumber = (value: number) => {
   return new Intl.NumberFormat("fa-IR").format(value);
@@ -17,6 +23,10 @@ const formatNumber = (value: number) => {
 
 const formatPrice = (value: number) => {
   return new Intl.NumberFormat("fa-IR").format(value);
+};
+
+const toFaDigits = (value: string) => {
+  return value.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
 };
 
 const formatDate = (date: string) => {
@@ -32,16 +42,23 @@ const formatDate = (date: string) => {
 };
 
 /*
- * وضعیت OfferingStatus
- *
- * فعلاً فرض شده:
- * 1 = Active
- *
- * اگر enum بک‌اندت مقدار دیگری برای Active دارد،
- * فقط همین تابع را تغییر بده.
+ * کد نمایشی عرضه: TH-{شناسه}
+ * (فرمت مصوب طرح: کد عرضه TH-… و کد پیگیری TH-…-TRK-…)
  */
+const offeringCode = (id: string) => `TH-${id}`;
+
+/* ------------------------------------------------------------------
+ * وضعیت‌ها مطابق enum OfferingStatus بک‌اند
+ * (Available=3 روی تابلو، PartiallyReserved=4 بخشی رزرو شده)
+ * ------------------------------------------------------------------ */
+
 const isActiveStatus = (status: number) => {
   return status === 3;
+};
+
+/* عرضه قابل معامله = فعال یا بخشی رزرو شده (هر دو روی تابلوی بک‌اند هستند) */
+const isTradable = (status: number) => {
+  return status === 3 || status === 4;
 };
 
 const getStatusText = (status: number) => {
@@ -92,12 +109,84 @@ const getStatusText = (status: number) => {
       return "نامشخص";
   }
 };
+
+/* ------------------------------------------------------------------
+ * شمارش معکوس حراج
+ * مطابق طرح مصوب: بیشتر از ۲۴ ساعت → «X روز»؛ کمتر → HH:MM:SS فارسی
+ * ------------------------------------------------------------------ */
+
+const formatCountdown = (
+  endTime: string | null | undefined,
+  nowMs: number,
+): { text: string; warn: boolean } | null => {
+  if (!endTime) return null;
+
+  const ms = new Date(endTime).getTime() - nowMs;
+  if (Number.isNaN(ms)) return null;
+
+  if (ms <= 0) {
+    return { text: "پایان یافته", warn: false };
+  }
+
+  const totalSeconds = Math.floor(ms / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  if (days >= 1) {
+    return { text: `${formatNumber(days)} روز`, warn: false };
+  }
+
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return {
+    text: toFaDigits(`${pad(hours)}:${pad(minutes)}:${pad(seconds)}`),
+    warn: totalSeconds < 3600,
+  };
+};
+
+/* ------------------------------------------------------------------
+ * فیلتر وضعیت‌ها (مطابق طرح: همه / فعال / بخشی رزرو شده / فروخته شده)
+ * ------------------------------------------------------------------ */
+
+type StatusFilter = "all" | "active" | "partial" | "sold";
+
+const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
+  { key: "all", label: "همه" },
+  { key: "active", label: "فعال" },
+  { key: "partial", label: "بخشی رزرو شده" },
+  { key: "sold", label: "فروخته شده" },
+];
+
+const matchFilter = (offer: BoardOffering, filter: StatusFilter) => {
+  switch (filter) {
+    case "all":
+      return true;
+    case "active":
+      return offer.status === 3;
+    case "partial":
+      return offer.status === 4;
+    case "sold":
+      return offer.status === 6;
+  }
+};
+
 export default function Market() {
   const navigate = useNavigate();
 
   const [offers, setOffers] = useState<BoardOffering[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  /* تیک هر ثانیه برای شمارش معکوس زنده */
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   /*
    * ==========================================
@@ -140,19 +229,28 @@ export default function Market() {
 
   /*
    * ==========================================
-   * عرضه‌های فعال
+   * فیلتر + جستجو
    * ==========================================
    */
+
+  const filteredOffers = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    return offers.filter((offer) => {
+      if (!matchFilter(offer, statusFilter)) return false;
+      if (!query) return true;
+
+      return (
+        (offer.productName ?? "").toLowerCase().includes(query) ||
+        (offer.supplierName ?? "").toLowerCase().includes(query) ||
+        String(offer.id ?? "").includes(query)
+      );
+    });
+  }, [offers, statusFilter, searchQuery]);
 
   const activeOffers = useMemo(() => {
     return offers.filter((offer) => isActiveStatus(offer.status));
   }, [offers]);
-
-  /*
-   * ==========================================
-   * مجموع حجم عرضه‌های فعال
-   * ==========================================
-   */
 
   const totalQuantity = useMemo(() => {
     return activeOffers.reduce(
@@ -161,16 +259,6 @@ export default function Market() {
     );
   }, [activeOffers]);
 
-  /*
-   * ==========================================
-   * ارزش تقریبی عرضه‌های فعال
-   * ==========================================
-   *
-   * totalWeight × basePrice
-   *
-   * فقط برای نمایش آماری در فرانت است.
-   */
-
   const totalMarketValue = useMemo(() => {
     return activeOffers.reduce(
       (sum, offer) =>
@@ -178,14 +266,6 @@ export default function Market() {
       0,
     );
   }, [activeOffers]);
-
-  /*
-   * واحد حجم
-   *
-   * چون ممکن است عرضه‌ها واحدهای متفاوتی داشته باشند،
-   * در کارت آماری فقط وقتی همه یک واحد داشته باشند
-   * واحد را نمایش می‌دهیم.
-   */
 
   const volumeUnit = useMemo(() => {
     if (activeOffers.length === 0) {
@@ -202,12 +282,6 @@ export default function Market() {
 
     return "";
   }, [activeOffers]);
-
-  /*
-   * ==========================================
-   * Retry
-   * ==========================================
-   */
 
   const retryLoad = async () => {
     try {
@@ -226,10 +300,40 @@ export default function Market() {
     }
   };
 
+  const renderCountdown = (offer: BoardOffering) => {
+    const cd = formatCountdown(offer.auctionEndTime, nowMs);
+
+    if (!cd) {
+      return <span style={{ color: "var(--ink3)", fontSize: 11 }}>—</span>;
+    }
+
+    return (
+      <span className={`cd ${cd.warn ? "warn" : ""}`}>
+        <Timer className="ic" />
+        {cd.text}
+      </span>
+    );
+  };
+
+  /* بازه مجاز معامله: ±۱۰٪ قیمت پایه (قاعده مصوب تالار) */
+  const priceBand = (basePrice: number) => ({
+    min: basePrice * 0.9,
+    max: basePrice * 1.1,
+  });
+
   return (
     <div dir="rtl" style={{ fontFamily: "var(--font-fa)" }}>
       {/* ==========================================
-          HEADER
+          ANNOUNCE — نوار اعلان بالای سایت (مطابق طرح)
+      ========================================== */}
+
+      <div className="announce">
+        عرضه‌های فعال تا پایان <b>زمان حراج</b> قابل معامله‌اند و قیمت معامله در
+        بازه <b>±۱۰٪ قیمت پایه</b> قرار دارد.
+      </div>
+
+      {/* ==========================================
+          HEADER — با جستجو (مطابق طرح)
       ========================================== */}
 
       <header className="site-header">
@@ -244,6 +348,20 @@ export default function Market() {
               <small>بازار معاملات محصولات کشاورزی</small>
             </span>
           </Link>
+
+          <div className="search">
+            <input
+              type="text"
+              placeholder="جستجوی محصول، عرضه‌کننده یا کد عرضه..."
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              aria-label="جستجو در تابلوی بازار"
+            />
+
+            <button type="button" aria-label="جستجو">
+              <Search className="ic" />
+            </button>
+          </div>
 
           <nav className="hnav">
             <span className="hnav-item active" style={{ cursor: "default" }}>
@@ -294,6 +412,13 @@ export default function Market() {
               تعداد عرضه‌های فعال:
               <b className="num">{loading ? "—" : formatNumber(activeOffers.length)}</b>
             </span>
+
+            <span className="dot-sep"></span>
+
+            <span className="ticker">
+              واحد پول:
+              <b>تومان</b>
+            </span>
           </div>
         </div>
       </header>
@@ -342,8 +467,8 @@ export default function Market() {
             </h1>
 
             <p>
-              عرضه‌های ثبت‌شده را بررسی کنید، قیمت‌ها را مقایسه کنید و برای
-              ورود به معاملات بازار اقدام کنید.
+              عرضه‌های ثبت‌شده را بررسی کنید، قیمت‌ها را مقایسه کنید و با ورود به
+              صفحه هر عرضه، معامله را در دو گام ساده نهایی کنید.
             </p>
           </div>
 
@@ -393,7 +518,7 @@ export default function Market() {
               <div className="stat-lbl">ارزش عرضه‌های فعال</div>
               <div className="stat-val num">
                 {loading ? "—" : formatPrice(totalMarketValue)}{" "}
-                <small>ریال</small>
+                <small>تومان</small>
               </div>
               <div className="stat-note">حجم × قیمت پایه</div>
             </div>
@@ -411,7 +536,7 @@ export default function Market() {
             <div>
               <h2>تابلوی عرضه‌ها</h2>
               <p style={{ fontSize: 11.5, color: "var(--ink3)" }}>
-                قیمت، حجم و وضعیت محصولات عرضه‌شده در بازار
+                قیمت، حجم، بازه معامله و زمان حراج محصولات عرضه‌شده
               </p>
             </div>
 
@@ -421,6 +546,34 @@ export default function Market() {
                   ? "در حال دریافت..."
                   : `${formatNumber(offers.length)} عرضه ثبت‌شده`}
               </span>
+            </span>
+          </div>
+
+          {/* ==========================================
+              FILTERS — چیپ‌های وضعیت (مطابق طرح)
+          ========================================== */}
+
+          <div
+            className="filters"
+            style={{ borderBottom: "1px solid var(--line-2)" }}
+          >
+            <span className="fgroup">
+              <span className="lbl">وضعیت:</span>
+            </span>
+
+            {STATUS_FILTERS.map((filter) => (
+              <button
+                key={filter.key}
+                type="button"
+                className={`fsel ${statusFilter === filter.key ? "active" : ""}`}
+                onClick={() => setStatusFilter(filter.key)}
+              >
+                {filter.label}
+              </button>
+            ))}
+
+            <span className="f-count">
+              <b className="num">{formatNumber(filteredOffers.length)}</b> مورد
             </span>
           </div>
 
@@ -443,7 +596,7 @@ export default function Market() {
                 لطفاً کمی صبر کنید
               </p>
             </div>
-          ) : offers.length === 0 ? (
+          ) : filteredOffers.length === 0 ? (
             /* ==========================================
                 EMPTY
             ========================================== */
@@ -457,7 +610,9 @@ export default function Market() {
               </span>
 
               <h3 className="mt-5 font-black" style={{ color: "var(--navy)" }}>
-                هنوز عرضه‌ای ثبت نشده است
+                {offers.length === 0
+                  ? "هنوز عرضه‌ای ثبت نشده است"
+                  : "موردی مطابق فیلتر/جستجو پیدا نشد"}
               </h3>
 
               <p className="mt-2 text-sm" style={{ color: "var(--ink2)" }}>
@@ -471,75 +626,119 @@ export default function Market() {
               ========================================== */}
 
               <div className="tbl-wrap hidden md:block">
-                <table className="tbl" style={{ minWidth: 760 }}>
+                <table className="tbl" style={{ minWidth: 1080 }}>
                   <thead>
                     <tr>
+                      <th>کد عرضه</th>
                       <th>محصول</th>
                       <th>حجم عرضه</th>
                       <th>قیمت پایه</th>
+                      <th>بازه مجاز معامله</th>
+                      <th>زمان حراج</th>
                       <th>عرضه‌کننده</th>
                       <th>تاریخ</th>
                       <th>وضعیت</th>
+                      <th>عملکرد</th>
                     </tr>
                   </thead>
 
                   <tbody>
-                    {offers.map((offer) => (
-                      <tr key={offer.id}>
-                        {/* Product */}
+                    {filteredOffers.map((offer) => {
+                      const band = priceBand(Number(offer.basePrice));
 
-                        <td className="prod">
-                          <div className="flex items-center gap-3">
-                            <span className="stat-ico i-orange" style={{ width: 38, height: 38 }}>
-                              <b style={{ fontSize: 14 }}>{offer.productName?.slice(0, 1)}</b>
-                            </span>
+                      return (
+                        <tr key={offer.id}>
+                          {/* کد عرضه TH-… */}
 
-                            <b>{offer.productName}</b>
-                          </div>
-                        </td>
+                          <td className="oid">
+                            {offeringCode(offer.id)}
+                            <small>کد عرضه</small>
+                          </td>
 
-                        {/* Weight */}
+                          {/* محصول */}
 
-                        <td className="qty whitespace-nowrap">
-                          <b className="num">
-                            {formatNumber(Number(offer.totalWeight))} {offer.unit}
-                          </b>
-                        </td>
+                          <td className="prod">
+                            <div className="flex items-center gap-3">
+                              <span className="stat-ico i-orange" style={{ width: 38, height: 38 }}>
+                                <b style={{ fontSize: 14 }}>{offer.productName?.slice(0, 1)}</b>
+                              </span>
 
-                        {/* Base price */}
+                              <b>{offer.productName}</b>
+                            </div>
+                          </td>
 
-                        <td className="price whitespace-nowrap">
-                          <b className="num">{formatPrice(Number(offer.basePrice))}</b>
-                          <div className="sub">ریال</div>
-                        </td>
+                          {/* حجم */}
 
-                        {/* Supplier */}
+                          <td className="qty whitespace-nowrap">
+                            <b className="num">
+                              {formatNumber(Number(offer.totalWeight))} {offer.unit}
+                            </b>
+                            <div className="sub num">
+                              موجودی: {formatNumber(Number(offer.availableWeight ?? offer.totalWeight))}
+                            </div>
+                          </td>
 
-                        <td className="whitespace-nowrap">{offer.supplierName}</td>
+                          {/* قیمت پایه — تومان */}
 
-                        {/* Creation date */}
+                          <td className="price whitespace-nowrap">
+                            <b className="num">{formatPrice(Number(offer.basePrice))}</b>
+                            <div className="sub">تومان</div>
+                          </td>
 
-                        <td className="whitespace-nowrap" style={{ color: "var(--ink2)", fontSize: 12 }}>
-                          {formatDate(offer.creationDate)}
-                        </td>
+                          {/* بازه مجاز ±۱۰٪ */}
 
-                        {/* Status */}
+                          <td className="whitespace-nowrap">
+                            <div style={{ fontSize: 12, color: "var(--ink)" }}>
+                              <span className="num">{formatPrice(band.min)}</span>
+                              <span style={{ color: "var(--ink3)" }}> ~ </span>
+                              <span className="num">{formatPrice(band.max)}</span>
+                            </div>
+                            <div style={{ fontSize: 10, color: "var(--ink3)" }}>تومان (±۱۰٪)</div>
+                          </td>
 
-                        <td>
-                          {isActiveStatus(offer.status) ? (
-                            <span className="status-tag st-open">
-                              <i />
-                              فعال
-                            </span>
-                          ) : (
-                            <span className="status-tag st-done">
-                              <i />
-                              {getStatusText(offer.status)}
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
+                          {/* شمارش معکوس حراج */}
+
+                          <td className="whitespace-nowrap">{renderCountdown(offer)}</td>
+
+                          {/* عرضه‌کننده */}
+
+                          <td className="whitespace-nowrap">{offer.supplierName}</td>
+
+                          {/* تاریخ */}
+
+                          <td className="whitespace-nowrap" style={{ color: "var(--ink2)", fontSize: 12 }}>
+                            {formatDate(offer.creationDate)}
+                          </td>
+
+                          {/* وضعیت — بخشی رزرو شده باید چیپ کهربایی بگیرد نه خاکستری */}
+
+                          <td>
+                            {isTradable(offer.status) ? (
+                              <span className={`status-tag ${offer.status === 3 ? "st-open" : "st-fill"}`}>
+                                <i />
+                                {offer.status === 3 ? "فعال" : "در حال معامله — بخشی رزرو شده"}
+                              </span>
+                            ) : (
+                              <span className="status-tag st-done">
+                                <i />
+                                {getStatusText(offer.status)}
+                              </span>
+                            )}
+                          </td>
+
+                          {/* عملکرد — لینک به صفحه جزئیات */}
+
+                          <td className="act">
+                            <Link
+                              to={`/offering/${offer.id}`}
+                              className="btn btn-primary"
+                            >
+                              مشاهده و معامله
+                            </Link>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -549,62 +748,86 @@ export default function Market() {
               ========================================== */}
 
               <div className="md:hidden">
-                {offers.map((offer) => (
-                  <div
-                    key={offer.id}
-                    className="p-4"
-                    style={{ borderBottom: "1px dashed var(--line-2)" }}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <span className="stat-ico i-orange" style={{ width: 42, height: 42 }}>
-                          <b>{offer.productName?.slice(0, 1)}</b>
-                        </span>
+                {filteredOffers.map((offer) => {
+                  const band = priceBand(Number(offer.basePrice));
 
-                        <div>
-                          <h4 className="text-sm font-extrabold" style={{ color: "var(--navy)" }}>
-                            {offer.productName}
-                          </h4>
+                  return (
+                    <div
+                      key={offer.id}
+                      className="p-4"
+                      style={{ borderBottom: "1px dashed var(--line-2)" }}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <span className="stat-ico i-orange" style={{ width: 42, height: 42 }}>
+                            <b>{offer.productName?.slice(0, 1)}</b>
+                          </span>
 
-                          <p className="mt-1 text-[11px]" style={{ color: "var(--ink3)" }}>
-                            {offer.supplierName}
-                          </p>
+                          <div>
+                            <h4 className="text-sm font-extrabold" style={{ color: "var(--navy)" }}>
+                              {offer.productName}
+                            </h4>
+
+                            <p className="mt-1 num" style={{ fontSize: 11, color: "var(--ink3)", direction: "ltr", textAlign: "right" }}>
+                              {offeringCode(offer.id)}
+                            </p>
+                          </div>
+                        </div>
+
+                        {isTradable(offer.status) ? (
+                          <span className={`status-tag ${offer.status === 3 ? "st-open" : "st-fill"}`}>
+                            <i />
+                            {offer.status === 3 ? "فعال" : "بخشی رزرو شده"}
+                          </span>
+                        ) : (
+                          <span className="status-tag st-done">
+                            <i />
+                            {getStatusText(offer.status)}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="calc" style={{ marginTop: 12 }}>
+                        <div className="kv">
+                          حجم عرضه
+                          <b className="num">
+                            {formatNumber(Number(offer.totalWeight))} {offer.unit}
+                          </b>
+                        </div>
+
+                        <div className="kv">
+                          قیمت پایه
+                          <b className="num">{formatPrice(Number(offer.basePrice))} تومان</b>
+                        </div>
+
+                        <div className="kv">
+                          بازه مجاز
+                          <b className="num">
+                            {formatPrice(band.min)} ~ {formatPrice(band.max)}
+                          </b>
+                        </div>
+
+                        <div className="kv">
+                          زمان حراج
+                          <b>{renderCountdown(offer)}</b>
+                        </div>
+
+                        <div className="kv">
+                          تاریخ
+                          <b>{formatDate(offer.creationDate)}</b>
                         </div>
                       </div>
 
-                      {isActiveStatus(offer.status) ? (
-                        <span className="status-tag st-open">
-                          <i />
-                          فعال
-                        </span>
-                      ) : (
-                        <span className="status-tag st-done">
-                          <i />
-                          {getStatusText(offer.status)}
-                        </span>
-                      )}
+                      <Link
+                        to={`/offering/${offer.id}`}
+                        className="btn btn-primary"
+                        style={{ marginTop: 12, width: "100%", justifyContent: "center" }}
+                      >
+                        مشاهده و معامله
+                      </Link>
                     </div>
-
-                    <div className="calc" style={{ marginTop: 12 }}>
-                      <div className="kv">
-                        حجم عرضه
-                        <b className="num">
-                          {formatNumber(Number(offer.totalWeight))} {offer.unit}
-                        </b>
-                      </div>
-
-                      <div className="kv">
-                        قیمت پایه
-                        <b className="num">{formatPrice(Number(offer.basePrice))} ریال</b>
-                      </div>
-
-                      <div className="kv">
-                        تاریخ
-                        <b>{formatDate(offer.creationDate)}</b>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </>
           )}
@@ -616,6 +839,10 @@ export default function Market() {
           <span>
             <b>برانداز</b> — بازار معاملات محصولات کشاورزی
           </span>
+
+          <span className="grow" />
+
+          <span>قواعد معامله: بازه ±۱۰٪ قیمت پایه | واحد پول: تومان</span>
         </div>
       </footer>
     </div>
