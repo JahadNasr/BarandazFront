@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { Package, PackageOpen, Plus } from "lucide-react";
+
 import {
   getCustomerActiveOfferings,
   type CustomerActiveOffering,
@@ -89,218 +91,231 @@ export default function CustomerActiveOfferings() {
   };
 
   return (
-    <main
-      dir="rtl"
-      className="min-h-screen bg-[#F6F6F9] text-[#2F2F38]"
-      style={{
-        fontFamily: "var(--font-fa)",
-      }}
-    >
-      {/* Header */}
-      <header className="border-b border-[#E9E9EF] bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
-          <div>
-            <p className="text-xs font-bold text-yellow-700">مدیریت عرضه</p>
+    <div className="page">
+      {/* ================= سرصفحه ================= */}
 
-            <h1 className="mt-1 text-2xl font-black">عرضه‌های فعال</h1>
+      <div className="page-head">
+        <div>
+          <h1>عرضه‌های فعال</h1>
 
-            <p className="mt-2 text-sm text-neutral-500">
-              لیست عرضه‌هایی که در حال حاضر فعال هستند.
+          <p>لیست عرضه‌هایی که در حال حاضر فعال هستند.</p>
+        </div>
+      </div>
+
+      {/* خطا */}
+
+      {error && (
+        <div
+          role="alert"
+          className="auth-error"
+          style={{ marginBottom: 16, background: "var(--red-soft)" }}
+        >
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* ================= آمار ================= */}
+
+      <section className="stats">
+        <div className="stat">
+          <span className="stat-ico i-green">
+            <Package className="ic" />
+          </span>
+
+          <span>
+            <span className="stat-lbl">عرضه‌های فعال</span>
+
+            <div className="stat-val">
+              {loading ? "…" : offerings.length.toLocaleString("fa-IR")}
+              <small> عرضه در بازار</small>
+            </div>
+          </span>
+        </div>
+      </section>
+
+      {/* ================= محتوا ================= */}
+
+      {/* Loading */}
+
+      {loading && (
+        <div
+          style={{
+            minHeight: 420,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <div style={{ textAlign: "center" }}>
+            <div
+              style={{
+                width: 38,
+                height: 38,
+                margin: "0 auto",
+                borderRadius: "50%",
+                border: "3.5px solid var(--line)",
+                borderTopColor: "var(--orange)",
+                animation: "spin 0.9s linear infinite",
+              }}
+            />
+
+            <p
+              style={{
+                marginTop: 14,
+                fontSize: 12.5,
+                fontWeight: 700,
+                color: "var(--ink2)",
+              }}
+            >
+              در حال دریافت اطلاعات...
             </p>
           </div>
-
-          <button
-            type="button"
-            onClick={() => navigate("/seller/dashboard")}
-            className="rounded-xl border border-[#E9E9EF] bg-white px-4 py-3 text-sm font-bold transition hover:bg-[#F6F6F9]"
-          >
-            بازگشت به داشبورد
-          </button>
         </div>
-      </header>
+      )}
 
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-        {/* Summary */}
-        <section className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-3xl bg-white p-6 shadow-sm">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-bold text-neutral-500">
-                  عرضه‌های فعال
-                </p>
+      {/* Empty */}
 
-                <p className="mt-3 text-3xl font-black">
-                  {loading ? "..." : offerings.length}
-                </p>
-              </div>
-
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-100 text-xl">
-                📦
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Error */}
-        {error && (
+      {!loading && !error && offerings.length === 0 && (
+        <section className="panel">
           <div
-            role="alert"
-            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm leading-7 text-red-700"
+            style={{
+              padding: "56px 24px",
+              textAlign: "center",
+            }}
           >
-            {error}
-          </div>
-        )}
-
-        {/* Loading */}
-        {loading && (
-          <section className="overflow-hidden rounded-3xl bg-white shadow-sm">
-            <div className="animate-pulse p-6">
-              <div className="h-5 w-40 rounded bg-neutral-200" />
-
-              <div className="mt-6 space-y-4">
-                <div className="h-16 rounded-2xl bg-neutral-100" />
-                <div className="h-16 rounded-2xl bg-neutral-100" />
-                <div className="h-16 rounded-2xl bg-neutral-100" />
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* Empty */}
-        {!loading && !error && offerings.length === 0 && (
-          <section className="rounded-3xl bg-white px-6 py-16 text-center shadow-sm">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-[#F6F6F9] text-3xl">
-              📦
+            <div
+              style={{
+                width: 62,
+                height: 62,
+                margin: "0 auto",
+                borderRadius: 18,
+                background: "var(--navy-soft)",
+                color: "var(--navy)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <PackageOpen style={{ width: 28, height: 28 }} />
             </div>
 
-            <h2 className="mt-6 text-xl font-black">هیچ عرضه فعالی ندارید</h2>
+            <h2
+              style={{
+                marginTop: 16,
+                fontSize: 14.5,
+                fontWeight: 900,
+                color: "var(--navy)",
+              }}
+            >
+              هیچ عرضه فعالی ندارید
+            </h2>
 
-            <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-neutral-500">
+            <p
+              style={{
+                marginTop: 6,
+                fontSize: 12,
+                color: "var(--ink2)",
+                maxWidth: 420,
+                marginInline: "auto",
+                lineHeight: 1.9,
+              }}
+            >
               در حال حاضر هیچ‌کدام از عرضه‌های شما فعال نیستند. می‌توانید یک
               عرضه جدید ثبت کنید.
             </p>
 
             <button
               type="button"
-              onClick={() => navigate("/customer/create-offering")}
-              className="mt-6 rounded-xl bg-[#FF9828] px-6 py-3 text-sm font-black text-white transition hover:bg-[#EF7D00]"
+              onClick={() => navigate("/seller/offerings/create")}
+              className="btn btn-primary"
+              style={{ marginTop: 18 }}
             >
+              <Plus className="ic" />
               ثبت عرضه جدید
             </button>
-          </section>
-        )}
+          </div>
+        </section>
+      )}
 
-        {/* Desktop Table */}
-        {!loading && !error && offerings.length > 0 && (
-          <section className="overflow-hidden rounded-3xl bg-white shadow-sm">
-            <div className="border-b border-[#F1F1F5] px-6 py-5 sm:px-8">
-              <h2 className="font-black">لیست عرضه‌های فعال</h2>
+      {/* جدول عرضه‌های فعال */}
 
-              <p className="mt-1 text-xs text-neutral-500">
-                {offerings.length} عرضه فعال
-              </p>
-            </div>
+      {!loading && !error && offerings.length > 0 && (
+        <section className="panel">
+          <div className="panel-head">
+            <Package className="ic" />
+            <h2>لیست عرضه‌های فعال</h2>
 
-            {/* Desktop */}
-            <div className="hidden overflow-x-auto md:block">
-              <table className="w-full text-right">
-                <thead className="bg-[#FAFAFC]">
-                  <tr>
-                    <th className="px-6 py-4 text-xs font-bold text-neutral-500">
-                      محصول
-                    </th>
+            <span style={{ fontSize: 11, color: "var(--ink3)" }}>
+              مدیریت عرضه
+            </span>
 
-                    <th className="px-6 py-4 text-xs font-bold text-neutral-500">
-                      مقدار
-                    </th>
+            <span className="lg open" style={{ marginInlineStart: "auto" }}>
+              <i></i>
+              {offerings.length.toLocaleString("fa-IR")} عرضه فعال
+            </span>
+          </div>
 
-                    <th className="px-6 py-4 text-xs font-bold text-neutral-500">
-                      تاریخ ثبت
-                    </th>
+          <div className="tbl-wrap">
+            <table className="tbl" style={{ minWidth: 760 }}>
+              <thead>
+                <tr>
+                  <th>محصول</th>
+                  <th>مقدار</th>
+                  <th>تاریخ ثبت</th>
+                  <th>وضعیت</th>
+                </tr>
+              </thead>
 
-                    <th className="px-6 py-4 text-xs font-bold text-neutral-500">
-                      زمان ثبت
-                    </th>
+              <tbody>
+                {offerings.map((offering, index) => (
+                  <tr
+                    key={`${offering.productName}-${offering.createDate}-${index}`}
+                  >
+                    {/* محصول */}
 
-                    <th className="px-6 py-4 text-xs font-bold text-neutral-500">
-                      وضعیت
-                    </th>
-                  </tr>
-                </thead>
+                    <td className="prod">
+                      <b>{offering.productName}</b>
+                    </td>
 
-                <tbody className="divide-y divide-[#F1F1F5]">
-                  {offerings.map((offering, index) => (
-                    <tr
-                      key={`${offering.productName}-${offering.createDate}-${index}`}
-                      className="transition hover:bg-[#FAFAFC]"
-                    >
-                      <td className="px-6 py-5">
-                        <div className="font-black">{offering.productName}</div>
-                      </td>
+                    {/* مقدار */}
 
-                      <td className="px-6 py-5">
-                        <span className="font-bold">{offering.amount}</span>
-                      </td>
+                    <td className="qty">
+                      <b>{offering.amount}</b>
+                    </td>
 
-                      <td className="px-6 py-5 text-sm text-neutral-600">
+                    {/* تاریخ و ساعت ثبت */}
+
+                    <td style={{ whiteSpace: "nowrap" }}>
+                      <b style={{ fontSize: 12.3, color: "var(--ink)" }}>
                         {formatDate(offering.createDate)}
-                      </td>
+                      </b>
 
-                      <td
-                        dir="ltr"
-                        className="px-6 py-5 text-left text-sm text-neutral-600"
+                      <div
+                        style={{
+                          fontSize: 10.5,
+                          color: "var(--ink3)",
+                          marginTop: 2,
+                        }}
                       >
-                        {formatTime(offering.createDate)}
-                      </td>
+                        ساعت {formatTime(offering.createDate)}
+                      </div>
+                    </td>
 
-                      <td className="px-6 py-5">
-                        <span className="inline-flex rounded-full bg-green-100 px-3 py-1.5 text-xs font-bold text-green-700">
-                          {getStatusText(offering.status)}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                    {/* وضعیت */}
 
-            {/* Mobile */}
-            <div className="divide-y divide-[#F1F1F5] md:hidden">
-              {offerings.map((offering, index) => (
-                <div
-                  key={`${offering.productName}-${offering.createDate}-${index}`}
-                  className="p-5"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <h3 className="font-black">{offering.productName}</h3>
-
-                      <p className="mt-2 text-sm text-neutral-500">
-                        مقدار:{" "}
-                        <span className="font-bold text-neutral-800">
-                          {offering.amount}
-                        </span>
-                      </p>
-                    </div>
-
-                    <span className="shrink-0 rounded-full bg-green-100 px-3 py-1.5 text-xs font-bold text-green-700">
-                      {getStatusText(offering.status)}
-                    </span>
-                  </div>
-
-                  <div className="mt-5 flex items-center justify-between rounded-xl bg-[#FAFAFC] px-4 py-3 text-xs">
-                    <span className="text-neutral-500">تاریخ ثبت</span>
-
-                    <span className="font-bold">
-                      {formatDate(offering.createDate)}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-      </div>
-    </main>
+                    <td>
+                      <span className="status-tag st-open">
+                        <i></i>
+                        {getStatusText(offering.status)}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+    </div>
   );
 }

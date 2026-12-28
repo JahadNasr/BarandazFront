@@ -22,6 +22,19 @@ function getStatus(status: string) {
   return "پایان یافته";
 }
 
+/* رنگ تگ وضعیت مطابق دیزاین‌سیستم تالار */
+function getStatusTagClass(statusText: string) {
+  if (statusText === "فعال") {
+    return "st-open";
+  }
+
+  if (statusText === "در انتظار تأیید") {
+    return "st-fill";
+  }
+
+  return "st-done";
+}
+
 export default function BrokerHistory() {
   const [offerings, setOfferings] = useState<BrokerOffering[]>([]);
 
@@ -57,90 +70,188 @@ export default function BrokerHistory() {
   }, []);
 
   return (
-    <div className="mx-auto max-w-[1450px] px-5 pb-10 pt-8 lg:px-10">
-      <div className="mb-8">
-        <h1 className="text-2xl font-black sm:text-3xl">تاریخچه عرضه ها</h1>
+    <div className="page">
+      {/* ================= سرصفحه ================= */}
 
-        <p className="mt-2 text-sm text-neutral-500">
-          تمام عرضه های ثبت شده توسط کارگزار
-        </p>
+      <div className="page-head">
+        <div>
+          <h1>تاریخچه عرضه ها</h1>
+
+          <p>تمام عرضه های ثبت شده توسط کارگزار</p>
+        </div>
       </div>
 
+      {/* ================= خطا ================= */}
+
       {error && (
-        <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm font-bold text-red-700">
-          {error}
+        <div
+          role="alert"
+          className="auth-error"
+          style={{ marginBottom: 16, background: "var(--red-soft)" }}
+        >
+          <span>{error}</span>
         </div>
       )}
 
-      <section className="overflow-hidden rounded-2xl border border-[#E9E9EF] bg-white shadow-sm">
-        {loading ? (
-          <div className="flex flex-col items-center justify-center p-16">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-neutral-200 border-t-[#FF9828]" />
+      {/* ================= فهرست ================= */}
 
-            <p className="mt-5 text-sm font-bold text-neutral-500">
+      <section className="panel">
+        <div className="panel-head">
+          <ClipboardList className="ic" />
+
+          <h2>عرضه‌های کارگزار</h2>
+
+          <span className="lg" style={{ marginInlineStart: "auto" }}>
+            {loading
+              ? "…"
+              : `${offerings.length.toLocaleString("fa-IR")} عرضه`}
+          </span>
+        </div>
+
+        {/* Loading */}
+
+        {loading && (
+          <div style={{ padding: "46px 0", textAlign: "center" }}>
+            <div
+              style={{
+                width: 38,
+                height: 38,
+                margin: "0 auto",
+                borderRadius: "50%",
+                border: "3.5px solid var(--line)",
+                borderTopColor: "var(--orange)",
+                animation: "spin 0.9s linear infinite",
+              }}
+            />
+
+            <p
+              style={{
+                marginTop: 14,
+                fontSize: 12.5,
+                fontWeight: 700,
+                color: "var(--ink2)",
+              }}
+            >
               در حال دریافت اطلاعات...
             </p>
           </div>
-        ) : offerings.length === 0 ? (
-          <div className="p-16 text-center">
-            <ClipboardList className="mx-auto h-12 w-12 text-neutral-300" />
+        )}
 
-            <p className="mt-5 text-sm font-bold text-neutral-500">
+        {/* Empty */}
+
+        {!loading && offerings.length === 0 && (
+          <div style={{ padding: "46px 0", textAlign: "center" }}>
+            <div
+              style={{
+                width: 62,
+                height: 62,
+                margin: "0 auto",
+                borderRadius: 18,
+                background: "var(--navy-soft)",
+                color: "var(--navy)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <ClipboardList style={{ width: 28, height: 28 }} />
+            </div>
+
+            <h3
+              style={{
+                marginTop: 16,
+                fontSize: 14.5,
+                fontWeight: 900,
+                color: "var(--navy)",
+              }}
+            >
               هیچ عرضه ای ثبت نشده است.
+            </h3>
+
+            <p style={{ marginTop: 6, fontSize: 12.3, color: "var(--ink2)" }}>
+              پس از ثبت عرضه، تاریخچه کامل در این بخش نمایش داده می‌شود.
             </p>
           </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[750px]">
+        )}
+
+        {/* Table */}
+
+        {!loading && offerings.length > 0 && (
+          <div className="tbl-wrap">
+            <table className="tbl" style={{ minWidth: 820 }}>
               <thead>
-                <tr className="bg-[#FAFAFC] text-xs font-bold text-neutral-500">
-                  <th className="px-5 py-4 text-right">#</th>
+                <tr>
+                  <th>#</th>
 
-                  <th className="px-5 py-4 text-right">شناسه</th>
+                  <th>شناسه</th>
 
-                  <th className="px-5 py-4 text-right">محصول</th>
+                  <th>محصول</th>
 
-                  <th className="px-5 py-4 text-right">قیمت</th>
+                  <th>قیمت</th>
 
-                  <th className="px-5 py-4 text-right">مقدار</th>
+                  <th>مقدار</th>
 
-                  <th className="px-5 py-4 text-right">وضعیت</th>
+                  <th>وضعیت</th>
 
-                  <th className="px-5 py-4 text-right">مشتری</th>
+                  <th>مشتری</th>
                 </tr>
               </thead>
 
               <tbody>
-                {offerings.map((offering, index) => (
-                  <tr
-                    key={offering.id}
-                    className="border-t border-[#F1F1F5] hover:bg-[#FAFAFC]"
-                  >
-                    <td className="px-5 py-4 text-sm text-neutral-400">
-                      {formatNumber(index + 1)}
-                    </td>
+                {offerings.map((offering, index) => {
+                  const statusText = getStatus(offering.status.toString());
 
-                    <td className="px-5 py-4 text-sm font-bold">
-                      {offering.id}
-                    </td>
+                  const tagClass = getStatusTagClass(statusText);
 
-                    <td className="px-5 py-4 text-sm">{offering.product}</td>
+                  return (
+                    <tr key={offering.id}>
+                      {/* ردیف */}
 
-                    <td className="px-5 py-4 text-sm">
-                      {formatNumber(offering.unitPrice)} تومان
-                    </td>
+                      <td style={{ fontSize: 12, color: "var(--ink3)" }}>
+                        {formatNumber(index + 1)}
+                      </td>
 
-                    <td className="px-5 py-4 text-sm">{offering.quantity}</td>
+                      {/* شناسه */}
 
-                    <td className="px-5 py-4 text-sm font-bold">
-                      {getStatus(offering.status.toString())}
-                    </td>
+                      <td className="oid">{offering.id}</td>
 
-                    <td className="px-5 py-4 text-sm text-neutral-500">
-                      {offering.customerID || "-"}
-                    </td>
-                  </tr>
-                ))}
+                      {/* محصول */}
+
+                      <td className="prod">
+                        <b>{offering.product}</b>
+                      </td>
+
+                      {/* قیمت */}
+
+                      <td className="price">
+                        <b>{formatNumber(offering.unitPrice)}</b>
+
+                        <div className="sub">تومان</div>
+                      </td>
+
+                      {/* مقدار */}
+
+                      <td className="qty">
+                        <b>{offering.quantity}</b>
+                      </td>
+
+                      {/* وضعیت */}
+
+                      <td>
+                        <span className={`status-tag ${tagClass}`}>
+                          <i></i>
+                          {statusText}
+                        </span>
+                      </td>
+
+                      {/* مشتری */}
+
+                      <td style={{ fontSize: 12, color: "var(--ink2)" }}>
+                        {offering.customerID || "-"}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

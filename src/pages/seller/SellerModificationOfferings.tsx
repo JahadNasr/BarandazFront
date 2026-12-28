@@ -8,6 +8,15 @@ import {
   type CustomerModificationOffering,
 } from "../../api/customerOfferingsApi";
 
+import {
+  CheckCircle2,
+  Edit3,
+  MessageSquare,
+  RefreshCw,
+  TriangleAlert,
+  X,
+} from "lucide-react";
+
 function getStatusText(status: number) {
   switch (status) {
     case 0:
@@ -27,6 +36,22 @@ function getStatusText(status: number) {
 
     default:
       return "نامشخص";
+  }
+}
+
+/* کلاس تگ وضعیت مطابق دیزاین‌سیستم تالار — فقط ظاهر، منطق وضعیت‌ها دست‌نخورده است */
+function getStatusTagClass(status: number) {
+  switch (status) {
+    case 1:
+    case 3:
+      return "st-open";
+
+    case 0:
+    case 2:
+      return "st-fill";
+
+    default:
+      return "st-done";
   }
 }
 
@@ -151,279 +176,362 @@ export default function CustomerModificationOfferings() {
   };
 
   return (
-    <main
-      dir="rtl"
-      className="min-h-screen bg-[#F6F6F9] text-[#2F2F38]"
-      style={{
-        fontFamily: "var(--font-fa)",
-      }}
-    >
-      {/* =====================================================
-          Header
-      ===================================================== */}
+    <div className="page">
+      {/* ================= سرصفحه ================= */}
 
-      <header className="border-b border-[#E9E9EF] bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
-          <div>
-            <p className="text-xs font-bold text-[#C77700]">پنل مشتری</p>
+      <div className="page-head">
+        <div>
+          <h1>عرضه‌های نیازمند اصلاح</h1>
 
-            <h1 className="mt-1 text-2xl font-black">عرضه‌های نیازمند اصلاح</h1>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => navigate("/seller/dashboard")}
-            className="rounded-xl border border-[#E9E9EF] bg-white px-5 py-3 text-sm font-bold transition hover:bg-[#F6F6F9]"
-          >
-            بازگشت به داشبورد
-          </button>
+          <p>
+            عرضه‌هایی که توسط کارشناسان بررسی شده‌اند و برای ادامه فرایند نیاز
+            به اصلاح دارند.
+          </p>
         </div>
-      </header>
+      </div>
 
-      <div className="mx-auto max-w-7xl px-5 py-8 lg:px-8">
-        {/* =====================================================
-            Info
-        ===================================================== */}
+      {/* ================= راهنما ================= */}
 
-        <section className="mb-6 rounded-2xl border border-[#FFD9B0] bg-[#FFF8F0] p-5">
-          <div className="flex items-start gap-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FF9828] font-black">
-              !
-            </div>
+      <div className="card" style={{ marginBottom: 16 }}>
+        <div
+          className="card-b"
+          style={{
+            display: "flex",
+            alignItems: "flex-start",
+            gap: 13,
+          }}
+        >
+          <span
+            className="stat-ico i-orange"
+            style={{ width: 46, height: 46, flex: "none" }}
+          >
+            <TriangleAlert className="ic" />
+          </span>
 
-            <div>
-              <h2 className="font-black text-[#8A5300]">
-                عرضه‌های نیازمند اصلاح
-              </h2>
+          <div>
+            <h2
+              style={{
+                fontSize: 13.5,
+                fontWeight: 900,
+                color: "var(--amber)",
+              }}
+            >
+              راهنمای عرضه‌های نیازمند اصلاح
+            </h2>
 
-              <p className="mt-2 text-sm leading-7 text-[#8A5300]">
-                عرضه‌های زیر توسط کارشناسان بررسی شده‌اند و برای ادامه فرایند
-                نیاز به اصلاح دارند.
-              </p>
+            <p
+              style={{
+                marginTop: 5,
+                fontSize: 12,
+                lineHeight: 1.9,
+                color: "var(--ink2)",
+              }}
+            >
+              عرضه‌های زیر توسط کارشناسان بررسی شده‌اند و برای ادامه فرایند نیاز
+              به اصلاح دارند. در صورت تمایل می‌توانید اطلاعات عرضه را اصلاح
+              کنید یا همکاری با کارگزار فعلی را متوقف کنید.
+            </p>
+          </div>
+        </div>
+      </div>
 
-              <p className="mt-1 text-sm leading-7 text-[#8A5300]">
-                در صورت تمایل می‌توانید اطلاعات عرضه را اصلاح کنید یا همکاری با
-                کارگزار فعلی را متوقف کنید.
+      {/* ================= فهرست عرضه‌ها ================= */}
+
+      <section className="panel">
+        <div className="panel-head">
+          <Edit3 className="ic" />
+          <h2>فهرست عرضه‌ها</h2>
+
+          <span style={{ fontSize: 11, color: "var(--ink3)" }}>
+            پنل مشتری — عرضه‌هایی که نیاز به اصلاح دارند
+          </span>
+
+          {!isLoading && !error && (
+            <span className="lg" style={{ marginInlineStart: "auto" }}>
+              <i></i>
+              {offerings.length.toLocaleString("fa-IR")} عرضه
+            </span>
+          )}
+        </div>
+
+        {/* Loading */}
+
+        {isLoading && (
+          <div
+            style={{
+              minHeight: 350,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <div style={{ textAlign: "center" }}>
+              <div
+                style={{
+                  width: 38,
+                  height: 38,
+                  margin: "0 auto",
+                  borderRadius: "50%",
+                  border: "3.5px solid var(--line)",
+                  borderTopColor: "var(--orange)",
+                  animation: "spin 0.9s linear infinite",
+                }}
+              />
+
+              <p
+                style={{
+                  marginTop: 14,
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  color: "var(--ink2)",
+                }}
+              >
+                در حال دریافت عرضه‌ها...
               </p>
             </div>
           </div>
-        </section>
+        )}
 
-        {/* =====================================================
-            Main Card
-        ===================================================== */}
+        {/* Error */}
 
-        <section className="overflow-hidden rounded-3xl border border-[#E9E9EF] bg-white shadow-sm">
-          {/* Header */}
-
-          <div className="border-b border-[#F1F1F5] px-6 py-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-black">فهرست عرضه‌ها</h2>
-
-                <p className="mt-1 text-sm text-[#6F7180]">
-                  عرضه‌هایی که نیاز به اصلاح دارند
-                </p>
+        {!isLoading && error && (
+          <div style={{ padding: 24 }}>
+            <div
+              style={{
+                maxWidth: 460,
+                margin: "0 auto",
+                textAlign: "center",
+                padding: "28px 20px",
+              }}
+            >
+              <div
+                style={{
+                  width: 56,
+                  height: 56,
+                  margin: "0 auto",
+                  borderRadius: 16,
+                  background: "var(--red-soft)",
+                  color: "var(--red)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 24,
+                  fontWeight: 900,
+                }}
+              >
+                !
               </div>
 
-              {!isLoading && !error && (
-                <div className="rounded-xl bg-[#FFF3E5] px-4 py-2 text-sm font-bold text-[#8A5300]">
-                  {offerings.length} عرضه
-                </div>
-              )}
+              <p
+                style={{
+                  marginTop: 16,
+                  fontSize: 12.8,
+                  fontWeight: 700,
+                  lineHeight: 1.9,
+                  color: "var(--red)",
+                }}
+              >
+                {error}
+              </p>
+
+              <button
+                type="button"
+                onClick={loadOfferings}
+                className="btn btn-primary"
+                style={{ marginTop: 16 }}
+              >
+                <RefreshCw className="ic" />
+                تلاش مجدد
+              </button>
             </div>
           </div>
+        )}
 
-          {/* ===================================================
-              Loading
-          =================================================== */}
+        {/* Empty */}
 
-          {isLoading && (
-            <div className="flex min-h-[350px] items-center justify-center">
-              <div className="text-center">
-                <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#E9E9EF] border-t-[#EF7D00]" />
-
-                <p className="mt-4 text-sm font-bold text-[#6F7180]">
-                  در حال دریافت عرضه‌ها...
-                </p>
+        {!isLoading && !error && offerings.length === 0 && (
+          <div
+            style={{
+              minHeight: 350,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "0 24px",
+            }}
+          >
+            <div style={{ maxWidth: 440, textAlign: "center" }}>
+              <div
+                style={{
+                  width: 60,
+                  height: 60,
+                  margin: "0 auto",
+                  borderRadius: 18,
+                  background: "var(--green-soft)",
+                  color: "var(--green)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <CheckCircle2 style={{ width: 27, height: 27 }} />
               </div>
+
+              <h3
+                style={{
+                  marginTop: 16,
+                  fontSize: 14,
+                  fontWeight: 900,
+                  color: "var(--navy)",
+                }}
+              >
+                هیچ عرضه‌ای نیازمند اصلاح نیست
+              </h3>
+
+              <p
+                style={{
+                  marginTop: 6,
+                  fontSize: 12,
+                  lineHeight: 1.9,
+                  color: "var(--ink2)",
+                }}
+              >
+                در حال حاضر هیچ‌کدام از عرضه‌های شما نیاز به اصلاح ندارند.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => navigate("/seller/dashboard")}
+                className="btn btn-primary"
+                style={{ marginTop: 18 }}
+              >
+                بازگشت به داشبورد
+              </button>
             </div>
-          )}
+          </div>
+        )}
 
-          {/* ===================================================
-              Error
-          =================================================== */}
+        {/* Table */}
 
-          {!isLoading && error && (
-            <div className="p-6">
-              <div className="rounded-2xl border border-red-100 bg-red-50 p-6 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-xl">
-                  !
-                </div>
+        {!isLoading && !error && offerings.length > 0 && (
+          <div className="tbl-wrap">
+            <table className="tbl" style={{ minWidth: 1020 }}>
+              <thead>
+                <tr>
+                  <th>محصول</th>
+                  <th>مقدار</th>
+                  <th>تاریخ ثبت</th>
+                  <th>وضعیت</th>
+                  <th>پیام کارشناس</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
 
-                <p className="mt-4 font-bold text-red-700">{error}</p>
+              <tbody>
+                {offerings.map((offering, index) => (
+                  <tr key={`${offering.offeringId}-${index}`}>
+                    {/* محصول */}
 
-                <button
-                  type="button"
-                  onClick={loadOfferings}
-                  className="mt-5 rounded-xl bg-red-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-red-700"
-                >
-                  تلاش مجدد
-                </button>
-              </div>
-            </div>
-          )}
+                    <td className="prod">
+                      <b>{offering.productName || "-"}</b>
+                    </td>
 
-          {/* ===================================================
-              Empty
-          =================================================== */}
+                    {/* مقدار */}
 
-          {!isLoading && !error && offerings.length === 0 && (
-            <div className="flex min-h-[350px] items-center justify-center px-6">
-              <div className="max-w-md text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E5F7EE] text-2xl text-[#15803d]">
-                  ✓
-                </div>
+                    <td className="qty">
+                      <b>{offering.amount || "-"}</b>
+                    </td>
 
-                <h3 className="mt-5 text-lg font-black">
-                  هیچ عرضه‌ای نیازمند اصلاح نیست
-                </h3>
+                    {/* تاریخ ثبت */}
 
-                <p className="mt-3 text-sm leading-7 text-[#6F7180]">
-                  در حال حاضر هیچ‌کدام از عرضه‌های شما نیاز به اصلاح ندارند.
-                </p>
+                    <td style={{ fontSize: 12, color: "var(--ink2)" }}>
+                      {formatDate(offering.createDate)}
+                    </td>
 
-                <button
-                  type="button"
-                  onClick={() => navigate("/seller/dashboard")}
-                  className="mt-6 rounded-xl bg-[#FF9828] px-6 py-3 font-black text-white transition hover:bg-[#EF7D00]"
-                >
-                  بازگشت به داشبورد
-                </button>
-              </div>
-            </div>
-          )}
+                    {/* وضعیت */}
 
-          {/* ===================================================
-              Table
-          =================================================== */}
+                    <td>
+                      <span
+                        className={`status-tag ${getStatusTagClass(offering.status)}`}
+                      >
+                        <i></i>
+                        {getStatusText(offering.status)}
+                      </span>
+                    </td>
 
-          {!isLoading && !error && offerings.length > 0 && (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1100px]">
-                <thead>
-                  <tr className="border-b border-[#F1F1F5] bg-[#FAFAFC] text-right">
-                    <th className="px-6 py-4 text-sm font-black">محصول</th>
+                    {/* پیام کارشناس */}
 
-                    <th className="px-6 py-4 text-sm font-black">مقدار</th>
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedMessage(
+                            offering.message || "توضیحی ثبت نشده است.",
+                          )
+                        }
+                        className="btn btn-ghost"
+                        style={{ padding: "7px 12px", fontSize: 11.5 }}
+                      >
+                        <MessageSquare className="ic-sm" />
+                        مشاهده پیام
+                      </button>
+                    </td>
 
-                    <th className="px-6 py-4 text-sm font-black">تاریخ ثبت</th>
+                    {/* عملیات */}
 
-                    <th className="px-6 py-4 text-sm font-black">وضعیت</th>
-
-                    <th className="px-6 py-4 text-sm font-black">
-                      پیام کارشناس
-                    </th>
-
-                    <th className="px-6 py-4 text-sm font-black">عملیات</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {offerings.map((offering, index) => (
-                    <tr
-                      key={`${offering.offeringId}-${index}`}
-                      className="border-b border-[#F1F1F5] last:border-b-0 transition hover:bg-[#FFF8F0]"
-                    >
-                      {/* Product */}
-
-                      <td className="px-6 py-5">
-                        <span className="font-black">
-                          {offering.productName || "-"}
-                        </span>
-                      </td>
-
-                      {/* Amount */}
-
-                      <td className="px-6 py-5">
-                        <span className="font-bold text-[#2F2F38]">
-                          {offering.amount || "-"}
-                        </span>
-                      </td>
-
-                      {/* Date */}
-
-                      <td className="px-6 py-5 text-sm text-[#6F7180]">
-                        {formatDate(offering.createDate)}
-                      </td>
-
-                      {/* Status */}
-
-                      <td className="px-6 py-5">
-                        <span className="inline-flex rounded-full bg-[#FFF3E5] px-3 py-1.5 text-xs font-black text-[#8A5300]">
-                          {getStatusText(offering.status)}
-                        </span>
-                      </td>
-
-                      {/* Message */}
-
-                      <td className="px-6 py-5">
+                    <td>
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: 8,
+                        }}
+                      >
                         <button
                           type="button"
-                          onClick={() =>
-                            setSelectedMessage(
-                              offering.message || "توضیحی ثبت نشده است.",
-                            )
-                          }
-                          className="rounded-xl border border-[#E9E9EF] bg-[#FAFAFC] px-4 py-2.5 text-xs font-bold text-[#2F2F38] transition hover:bg-[#F6F6F9]"
+                          onClick={() => {
+                            console.log("Offering:", offering);
+                            console.log("Offering ID:", offering.offeringId);
+                            console.log("Broker ID:", offering.brokerId);
+
+                            navigate(
+                              `/seller/offerings/modification/${offering.offeringId}/edit?brokerId=${encodeURIComponent(
+                                String(offering.brokerId),
+                              )}`,
+                            );
+                          }}
+                          className="btn btn-primary"
+                          style={{ padding: "7px 13px", fontSize: 11.5 }}
                         >
-                          مشاهده پیام
+                          <Edit3 className="ic-sm" />
+                          اصلاح عرضه
                         </button>
-                      </td>
 
-                      {/* Actions */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDisconnectError("");
 
-                      <td className="px-6 py-5">
-                        <div className="flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              console.log("Offering:", offering);
-                              console.log("Offering ID:", offering.offeringId);
-                              console.log("Broker ID:", offering.brokerId);
-
-                              navigate(
-                                `/seller/offerings/modification/${offering.offeringId}/edit?brokerId=${encodeURIComponent(
-                                  String(offering.brokerId),
-                                )}`,
-                              );
-                            }}
-                            className="whitespace-nowrap rounded-xl bg-[#2F2F38] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#2F2F38]"
-                          >
-                            اصلاح عرضه
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setDisconnectError("");
-
-                              setDisconnectTarget(offering);
-                            }}
-                            className="whitespace-nowrap rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-bold text-red-700 transition hover:bg-red-100"
-                          >
-                            قطع همکاری
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      </div>
+                            setDisconnectTarget(offering);
+                          }}
+                          className="btn btn-ghost"
+                          style={{
+                            padding: "7px 13px",
+                            fontSize: 11.5,
+                            color: "var(--red)",
+                            borderColor: "var(--red-soft)",
+                          }}
+                        >
+                          قطع همکاری
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       {/* =======================================================
           Message Modal
@@ -431,39 +539,65 @@ export default function CustomerModificationOfferings() {
 
       {selectedMessage !== null && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5"
+          className="fixed inset-0 z-50"
+          style={{
+            background: "rgba(46,49,89,.45)",
+            padding: 20,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
           onClick={() => setSelectedMessage(null)}
         >
           <div
-            className="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-2xl"
+            className="panel"
+            style={{ width: "100%", maxWidth: 620 }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-black">پیام کارشناس</h2>
+            <div className="panel-head">
+              <MessageSquare className="ic" />
+              <h2>پیام کارشناس</h2>
 
               <button
                 type="button"
                 onClick={() => setSelectedMessage(null)}
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6F6F9] text-lg font-bold text-[#6F7180] transition hover:bg-[#E9E9EF]"
+                aria-label="بستن"
+                className="btn btn-ghost"
+                style={{ marginInlineStart: "auto", padding: "6px 9px" }}
               >
-                ×
+                <X className="ic-sm" />
               </button>
             </div>
 
-            <div className="mt-5 max-h-[60vh] overflow-y-auto rounded-2xl border border-red-100 bg-red-50 p-5">
-              <p className="whitespace-pre-wrap text-sm leading-8 text-red-800">
-                {selectedMessage}
-              </p>
-            </div>
-
-            <div className="mt-5 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setSelectedMessage(null)}
-                className="rounded-xl bg-[#2F2F38] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#2F2F38]"
+            <div className="card-b">
+              <div
+                className="auth-error"
+                style={{
+                  maxHeight: "60vh",
+                  overflowY: "auto",
+                  display: "block",
+                }}
               >
-                بستن
-              </button>
+                <p
+                  style={{
+                    whiteSpace: "pre-wrap",
+                    fontSize: 12.8,
+                    lineHeight: 2.1,
+                  }}
+                >
+                  {selectedMessage}
+                </p>
+              </div>
+
+              <div style={{ marginTop: 16, display: "flex", justifyContent: "flex-end" }}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedMessage(null)}
+                  className="btn btn-ghost"
+                >
+                  بستن
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -475,7 +609,14 @@ export default function CustomerModificationOfferings() {
 
       {disconnectTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5"
+          className="fixed inset-0 z-50"
+          style={{
+            background: "rgba(46,49,89,.45)",
+            padding: 20,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
           onClick={() => {
             if (!disconnecting) {
               setDisconnectTarget(null);
@@ -483,54 +624,118 @@ export default function CustomerModificationOfferings() {
           }}
         >
           <div
-            className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl"
+            className="panel"
+            style={{ width: "100%", maxWidth: 460 }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-100 text-xl font-black text-red-700">
-              !
-            </div>
-
-            <h2 className="mt-5 text-xl font-black">قطع همکاری با کارگزار</h2>
-
-            <p className="mt-3 text-sm leading-7 text-[#6F7180]">
-              آیا مطمئن هستید که می‌خواهید همکاری خود را با این کارگزار متوقف
-              کنید؟
-            </p>
-
-            <div className="mt-4 rounded-2xl bg-[#FAFAFC] p-4">
-              <p className="text-sm text-[#6F7180]">عرضه:</p>
-
-              <p className="mt-1 font-black">{disconnectTarget.productName}</p>
-            </div>
-
-            {disconnectError && (
-              <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-bold leading-6 text-red-700">
-                {disconnectError}
+            <div className="card-b">
+              <div
+                style={{
+                  width: 54,
+                  height: 54,
+                  borderRadius: 16,
+                  background: "var(--red-soft)",
+                  color: "var(--red)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 23,
+                  fontWeight: 900,
+                }}
+              >
+                !
               </div>
-            )}
 
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                type="button"
-                disabled={disconnecting}
-                onClick={() => setDisconnectTarget(null)}
-                className="rounded-xl border border-[#E9E9EF] px-5 py-3 text-sm font-bold text-[#2F2F38] transition hover:bg-[#F6F6F9] disabled:opacity-50"
+              <h2
+                style={{
+                  marginTop: 16,
+                  fontSize: 15.5,
+                  fontWeight: 900,
+                  color: "var(--navy)",
+                }}
               >
-                انصراف
-              </button>
+                قطع همکاری با کارگزار
+              </h2>
 
-              <button
-                type="button"
-                disabled={disconnecting}
-                onClick={handleDisconnectBroker}
-                className="rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+              <p
+                style={{
+                  marginTop: 8,
+                  fontSize: 12.3,
+                  lineHeight: 1.9,
+                  color: "var(--ink2)",
+                }}
               >
-                {disconnecting ? "در حال قطع همکاری..." : "بله، قطع همکاری"}
-              </button>
+                آیا مطمئن هستید که می‌خواهید همکاری خود را با این کارگزار متوقف
+                کنید؟
+              </p>
+
+              <div
+                style={{
+                  marginTop: 14,
+                  background: "var(--bg)",
+                  borderRadius: "var(--r-sm)",
+                  padding: "12px 14px",
+                }}
+              >
+                <p style={{ fontSize: 11.5, color: "var(--ink3)" }}>عرضه:</p>
+
+                <p
+                  style={{
+                    marginTop: 3,
+                    fontSize: 13,
+                    fontWeight: 900,
+                    color: "var(--ink)",
+                  }}
+                >
+                  {disconnectTarget.productName}
+                </p>
+              </div>
+
+              {disconnectError && (
+                <div
+                  role="alert"
+                  className="auth-error"
+                  style={{ marginTop: 14 }}
+                >
+                  <span>{disconnectError}</span>
+                </div>
+              )}
+
+              <div
+                style={{
+                  marginTop: 20,
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  gap: 10,
+                }}
+              >
+                <button
+                  type="button"
+                  disabled={disconnecting}
+                  onClick={() => setDisconnectTarget(null)}
+                  className="btn btn-ghost"
+                >
+                  انصراف
+                </button>
+
+                <button
+                  type="button"
+                  disabled={disconnecting}
+                  onClick={handleDisconnectBroker}
+                  className="btn"
+                  style={{
+                    background: "var(--red)",
+                    color: "#fff",
+                    boxShadow: "0 4px 10px rgba(228,28,56,.25)",
+                  }}
+                >
+                  {disconnecting ? "در حال قطع همکاری..." : "بله، قطع همکاری"}
+                </button>
+              </div>
             </div>
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

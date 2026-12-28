@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
+  ArrowLeft,
+  BriefcaseBusiness,
+  CircleDollarSign,
   ClipboardList,
   Flame,
-  Wallet,
   LockKeyhole,
-  CircleDollarSign,
-  BriefcaseBusiness,
-  ArrowLeft,
+  Wallet,
 } from "lucide-react";
 
 import {
@@ -128,30 +128,22 @@ function getOfferingStatus(status: number): OfferingStatusResult {
 }
 
 /* =========================================================
-   Status Badge
+   Status Badge — کلاس‌های دیزاین‌سیستم تالار
 ========================================================= */
 
 function StatusBadge({ status }: { status: number }) {
   const result = getOfferingStatus(status);
 
-  if (result.type === "active") {
-    return (
-      <span className="inline-flex items-center rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-700">
-        {result.text}
-      </span>
-    );
-  }
-
-  if (result.type === "pending") {
-    return (
-      <span className="inline-flex items-center rounded-lg bg-blue-100 px-3 py-1.5 text-xs font-bold text-blue-700">
-        {result.text}
-      </span>
-    );
-  }
+  const tagClass =
+    result.type === "active"
+      ? "st-open"
+      : result.type === "pending"
+        ? "st-fill"
+        : "st-done";
 
   return (
-    <span className="inline-flex items-center rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600">
+    <span className={`status-tag ${tagClass}`}>
+      <i></i>
       {result.text}
     </span>
   );
@@ -236,24 +228,14 @@ export default function BrokerDashboard() {
   ========================================================= */
 
   return (
-    <div className="mx-auto max-w-[1450px] px-5 pb-10 pt-8 lg:px-10">
+    <div className="page">
       {/* =====================================================
-          Error
+          سرصفحه
       ===================================================== */}
 
-      {error && (
-        <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-bold text-red-700">
-          {error}
-        </div>
-      )}
-
-      {/* =====================================================
-          Welcome
-      ===================================================== */}
-
-      <section className="mb-8 flex items-center justify-between">
+      <div className="page-head">
         <div>
-          <h1 className="text-2xl font-black sm:text-3xl">
+          <h1>
             {loading
               ? "سلام"
               : profile
@@ -261,147 +243,139 @@ export default function BrokerDashboard() {
                 : "سلام"}
           </h1>
 
-          <p className="mt-2 text-sm text-neutral-500">
-            به داشبورد کارگزار تالار حراج خوش آمدید.
-          </p>
+          <p>به داشبورد کارگزار تالار حراج خوش آمدید.</p>
         </div>
 
-        <div className="hidden h-14 w-14 items-center justify-center rounded-2xl bg-[#FF9828] sm:flex">
-          <BriefcaseBusiness className="h-7 w-7 text-black" />
+        <button
+          type="button"
+          onClick={() => navigate("/broker/requests")}
+          className="btn btn-primary"
+          style={{ marginInlineStart: "auto" }}
+        >
+          <ClipboardList className="ic" />
+          بررسی درخواست‌های عرضه
+        </button>
+      </div>
+
+      {/* =====================================================
+          خطا
+      ===================================================== */}
+
+      {error && (
+        <div
+          role="alert"
+          className="auth-error"
+          style={{ marginBottom: 16, background: "var(--red-soft)" }}
+        >
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* =====================================================
+          آمار
+      ===================================================== */}
+
+      <section className="stats">
+        {/* تعداد عرضه‌های فعال */}
+
+        <div className="stat">
+          <span className="stat-ico i-orange">
+            <Flame className="ic" />
+          </span>
+
+          <span>
+            <span className="stat-lbl">تعداد عرضه های فعال</span>
+
+            <div className="stat-val">
+              {loading
+                ? "…"
+                : formatNumber(profile?.countOfActiveOfferings ?? 0)}
+            </div>
+
+            <span className="stat-note">
+              عرضه هایی که در حال حاضر فعال هستند
+            </span>
+          </span>
+        </div>
+
+        {/* کل اعتبار */}
+
+        <div className="stat">
+          <span className="stat-ico i-navy">
+            <CircleDollarSign className="ic" />
+          </span>
+
+          <span>
+            <span className="stat-lbl">کل اعتبار</span>
+
+            <div className="stat-val">
+              {loading ? "…" : formatNumber(profile?.totalCredit ?? 0)}
+              <small> تومان</small>
+            </div>
+          </span>
+        </div>
+
+        {/* کل اعتبار قفل شده */}
+
+        <div className="stat">
+          <span className="stat-ico i-red">
+            <LockKeyhole className="ic" />
+          </span>
+
+          <span>
+            <span className="stat-lbl">کل اعتبار قفل شده</span>
+
+            <div className="stat-val">
+              {loading ? "…" : formatNumber(profile?.lockedCredit ?? 0)}
+              <small> تومان</small>
+            </div>
+          </span>
+        </div>
+
+        {/* اعتبار قابل استفاده */}
+
+        <div className="stat">
+          <span className="stat-ico i-green">
+            <Wallet className="ic" />
+          </span>
+
+          <span>
+            <span className="stat-lbl">اعتبار قابل استفاده</span>
+
+            <div className="stat-val">
+              {loading ? "…" : formatNumber(availableCredit)}
+              <small> تومان</small>
+            </div>
+
+            <span className="stat-note">کل اعتبار منهای اعتبار قفل شده</span>
+          </span>
         </div>
       </section>
 
       {/* =====================================================
-          Stats
+          عرضه‌ها
       ===================================================== */}
 
-      <section className="mb-8 grid gap-5 md:grid-cols-3">
-        {/* Active */}
+      <section className="panel">
+        {/* سربرگ پنل */}
 
-        <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-6 shadow-sm">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-sm font-bold text-neutral-700">
-                تعداد عرضه های فعال
-              </p>
+        <div className="panel-head">
+          <BriefcaseBusiness className="ic" />
 
-              <p className="mt-5 text-4xl font-black text-blue-700">
-                {loading
-                  ? "..."
-                  : formatNumber(profile?.countOfActiveOfferings ?? 0)}
-              </p>
+          <h2>۱۰ عرضه اخیر کارگزار</h2>
 
-              <p className="mt-2 text-xs text-blue-700">
-                عرضه هایی که در حال حاضر فعال هستند
-              </p>
-            </div>
-
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100">
-              <Flame className="h-6 w-6 text-blue-600" />
-            </div>
-          </div>
-        </div>
-
-        {/* Total Credit */}
-
-        <div className="rounded-2xl border border-yellow-100 bg-gradient-to-br from-yellow-50 to-white p-6 shadow-sm">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-sm font-bold text-neutral-700">کل اعتبار</p>
-
-              <p className="mt-5 text-3xl font-black">
-                {loading ? "..." : formatNumber(profile?.totalCredit ?? 0)}
-              </p>
-
-              <p className="mt-2 text-xs text-neutral-500">تومان</p>
-            </div>
-
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-yellow-100">
-              <CircleDollarSign className="h-6 w-6 text-yellow-600" />
-            </div>
-          </div>
-        </div>
-
-        {/* Locked Credit */}
-
-        <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-6 shadow-sm">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="text-sm font-bold text-neutral-700">
-                کل اعتبار قفل شده
-              </p>
-
-              <p className="mt-5 text-3xl font-black text-emerald-700">
-                {loading ? "..." : formatNumber(profile?.lockedCredit ?? 0)}
-              </p>
-
-              <p className="mt-2 text-xs text-neutral-500">تومان</p>
-            </div>
-
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100">
-              <LockKeyhole className="h-6 w-6 text-emerald-600" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================
-          Available Credit
-      ===================================================== */}
-
-      <section className="mb-8">
-        <div className="rounded-2xl border border-purple-100 bg-gradient-to-br from-purple-50 to-white p-6 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-bold text-neutral-700">
-                اعتبار قابل استفاده
-              </p>
-
-              <p className="mt-3 text-3xl font-black text-purple-700">
-                {loading ? "..." : formatNumber(availableCredit)}
-              </p>
-
-              <p className="mt-2 text-xs text-neutral-500">
-                کل اعتبار منهای اعتبار قفل شده
-              </p>
-            </div>
-
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-100">
-              <Wallet className="h-6 w-6 text-purple-600" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================
-          Offerings
-      ===================================================== */}
-
-      <section className="overflow-hidden rounded-2xl border border-[#E9E9EF] bg-white shadow-sm">
-        {/* Header */}
-
-        <div className="flex flex-col gap-4 border-b border-[#F1F1F5] px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-neutral-100">
-              <ClipboardList className="h-5 w-5 text-neutral-700" />
-            </div>
-
-            <div>
-              <h2 className="font-black">۱۰ عرضه اخیر کارگزار</h2>
-
-              <p className="mt-1 text-xs text-neutral-400">
-                آخرین عرضه های ثبت شده توسط شما
-              </p>
-            </div>
-          </div>
+          <span style={{ fontSize: 11, color: "var(--ink3)" }}>
+            آخرین عرضه های ثبت شده توسط شما
+          </span>
 
           <button
             type="button"
             onClick={() => navigate("/broker/history")}
-            className="flex items-center justify-center gap-2 rounded-xl border border-neutral-200 px-4 py-2.5 text-xs font-bold text-neutral-600 hover:bg-neutral-50"
+            className="btn btn-ghost"
+            style={{ marginInlineStart: "auto", padding: "7px 13px" }}
           >
             مشاهده همه
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="ic-sm" />
           </button>
         </div>
 
@@ -410,11 +384,28 @@ export default function BrokerDashboard() {
         =================================================== */}
 
         {loading && (
-          <div className="flex flex-col items-center justify-center px-6 py-16">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-neutral-200 border-t-[#FF9828]" />
+          <div style={{ padding: "46px 0", textAlign: "center" }}>
+            <div
+              style={{
+                width: 38,
+                height: 38,
+                margin: "0 auto",
+                borderRadius: "50%",
+                border: "3.5px solid var(--line)",
+                borderTopColor: "var(--orange)",
+                animation: "spin 0.9s linear infinite",
+              }}
+            />
 
-            <p className="mt-5 text-sm font-bold text-neutral-500">
-              در حال دریافت عرضه‌های کارگزار...
+            <p
+              style={{
+                marginTop: 14,
+                fontSize: 12.5,
+                fontWeight: 700,
+                color: "var(--ink2)",
+              }}
+            >
+              در حال دریافت اطلاعات...
             </p>
           </div>
         )}
@@ -424,16 +415,35 @@ export default function BrokerDashboard() {
         =================================================== */}
 
         {!loading && offerings.length === 0 && (
-          <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-neutral-100">
-              <ClipboardList className="h-7 w-7 text-neutral-400" />
+          <div style={{ padding: "46px 0", textAlign: "center" }}>
+            <div
+              style={{
+                width: 62,
+                height: 62,
+                margin: "0 auto",
+                borderRadius: 18,
+                background: "var(--navy-soft)",
+                color: "var(--navy)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <ClipboardList style={{ width: 28, height: 28 }} />
             </div>
 
-            <h3 className="mt-5 text-sm font-black text-neutral-700">
+            <h3
+              style={{
+                marginTop: 16,
+                fontSize: 14.5,
+                fontWeight: 900,
+                color: "var(--navy)",
+              }}
+            >
               عرضه‌ای برای نمایش وجود ندارد
             </h3>
 
-            <p className="mt-2 text-xs text-neutral-400">
+            <p style={{ marginTop: 6, fontSize: 12.3, color: "var(--ink2)" }}>
               در حال حاضر هیچ عرضه‌ای برای این کارگزار ثبت نشده است.
             </p>
           </div>
@@ -444,71 +454,68 @@ export default function BrokerDashboard() {
         =================================================== */}
 
         {!loading && offerings.length > 0 && (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[800px]">
+          <div className="tbl-wrap">
+            <table className="tbl" style={{ minWidth: 860 }}>
               <thead>
-                <tr className="bg-[#FAFAFC] text-xs font-bold text-neutral-500">
-                  <th className="px-5 py-4 text-right">#</th>
+                <tr>
+                  <th>#</th>
 
-                  <th className="px-5 py-4 text-right">شناسه عرضه</th>
+                  <th>شناسه عرضه</th>
 
-                  <th className="px-5 py-4 text-right">نوع کالا</th>
+                  <th>نوع کالا</th>
 
-                  <th className="px-5 py-4 text-right">قیمت هر واحد</th>
+                  <th>قیمت هر واحد</th>
 
-                  <th className="px-5 py-4 text-right">تعداد</th>
+                  <th>تعداد</th>
 
-                  <th className="px-5 py-4 text-right">وضعیت</th>
+                  <th>وضعیت</th>
 
-                  <th className="px-5 py-4 text-right">مشتری</th>
+                  <th>مشتری</th>
                 </tr>
               </thead>
 
               <tbody>
                 {offerings.map((offering, index) => (
-                  <tr
-                    key={offering.id}
-                    className="border-t border-[#F1F1F5] hover:bg-[#FAFAFC]"
-                  >
-                    {/* Number */}
+                  <tr key={offering.id}>
+                    {/* ردیف */}
 
-                    <td className="px-5 py-4 text-sm text-neutral-400">
+                    <td style={{ fontSize: 12, color: "var(--ink3)" }}>
                       {formatNumber(index + 1)}
                     </td>
 
-                    {/* Offering ID */}
+                    {/* شناسه عرضه */}
 
-                    <td className="px-5 py-4 text-sm font-bold">
-                      {offering.id}
+                    <td className="oid">{offering.id}</td>
+
+                    {/* نوع کالا */}
+
+                    <td className="prod">
+                      <b>{offering.product || "-"}</b>
                     </td>
 
-                    {/* Product */}
+                    {/* قیمت هر واحد */}
 
-                    <td className="px-5 py-4 text-sm">
-                      {offering.product || "-"}
+                    <td className="price">
+                      <b>{formatNumber(offering.unitPrice)}</b>
+
+                      <div className="sub">تومان</div>
                     </td>
 
-                    {/* Unit Price */}
+                    {/* تعداد */}
 
-                    <td className="px-5 py-4 text-sm">
-                      {formatNumber(offering.unitPrice)} تومان
+                    <td className="qty">
+                      <b>{offering.quantity || "-"}</b>
                     </td>
 
-                    {/* Quantity */}
+                    {/* وضعیت */}
 
-                    <td className="px-5 py-4 text-sm">
-                      {offering.quantity || "-"}
-                    </td>
-
-                    {/* Status */}
-
-                    <td className="px-5 py-4">
+                    <td>
                       <StatusBadge status={offering.status} />
                     </td>
 
-                    {/* Customer */}
+                    {/* مشتری */}
 
-                    <td className="px-5 py-4 text-sm text-neutral-500">
+                    <td style={{ fontSize: 12, color: "var(--ink2)" }}>
                       {offering.customerID || "-"}
                     </td>
                   </tr>

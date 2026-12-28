@@ -1,9 +1,28 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { Gavel, ShieldCheck, Store } from "lucide-react";
 import {
   registerCustomer,
   type CustomerRole,
 } from "../../api/customerRegistrationApi";
+
+/*
+ * ثبت‌نام مشتری — بازطراحی با کلاس‌های دیزاین‌سیستم «تالار حراج» (talar.css)
+ * زبان بصری یکسان با صفحات ورود و تأیید کد (auth-*).
+ * منطق ثبت‌نام بدون تغییر حفظ شده است.
+ */
+
+interface RoleOption {
+  value: CustomerRole;
+  title: string;
+  desc: string;
+}
+
+const roleOptions: RoleOption[] = [
+  { value: 1, title: "خریدار", desc: "برای خرید محصولات از تالار حراج" },
+  { value: 2, title: "فروشنده", desc: "برای عرضه محصولات در تالار" },
+  { value: 3, title: "خریدار و فروشنده", desc: "برای خرید و عرضه محصولات" },
+];
 
 export default function CustomerRegistration() {
   const navigate = useNavigate();
@@ -17,6 +36,30 @@ export default function CustomerRegistration() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+
+  function getServerErrorMessage(err: unknown): string {
+    if (typeof err !== "object" || err === null || !("response" in err)) {
+      return "ارتباط با سرور برقرار نشد. دوباره تلاش کنید.";
+    }
+
+    const axiosError = err as {
+      response?: {
+        data?: {
+          code?: string;
+          message?: string;
+          details?: Record<string, unknown>;
+        };
+      };
+    };
+
+    const serverMessage = axiosError.response?.data?.message;
+
+    if (typeof serverMessage === "string" && serverMessage.trim()) {
+      return serverMessage;
+    }
+
+    return "ثبت اطلاعات با خطا مواجه شد. دوباره تلاش کنید.";
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -75,231 +118,185 @@ export default function CustomerRegistration() {
     }
   }
 
-  const inputClass =
-    "w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3 text-right text-[var(--ink)] outline-none transition placeholder:text-neutral-400 focus:border-[var(--orange-deep)] focus:ring-2 focus:ring-[#FFD9B0]";
-  function getServerErrorMessage(err: unknown): string {
-    if (typeof err !== "object" || err === null || !("response" in err)) {
-      return "ارتباط با سرور برقرار نشد. دوباره تلاش کنید.";
-    }
-
-    const axiosError = err as {
-      response?: {
-        data?: {
-          code?: string;
-          message?: string;
-          details?: Record<string, unknown>;
-        };
-      };
-    };
-
-    const serverMessage = axiosError.response?.data?.message;
-
-    if (typeof serverMessage === "string" && serverMessage.trim()) {
-      return serverMessage;
-    }
-
-    return "ثبت اطلاعات با خطا مواجه شد. دوباره تلاش کنید.";
-  }
   return (
-    <main
-      dir="rtl"
-      className="min-h-screen bg-[var(--bg)] px-4 py-8 text-[var(--ink)] sm:py-12"
-      style={{ fontFamily: "var(--font-fa)" }}
-    >
-      <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl bg-white shadow-xl shadow-black/5">
-        <div className="grid md:grid-cols-[0.85fr_1.15fr]">
-          {/* معرفی */}
-          <section className="relative overflow-hidden bg-[var(--navy)] p-7 text-white sm:p-10">
-            <div className="absolute -left-16 -top-16 h-48 w-48 rounded-full border-[30px] border-yellow-400/10" />
+    <main dir="rtl" className="auth-wrap">
+      <div className="auth-shell">
+        <div className="auth-card">
+          <div className="auth-strip"></div>
 
-            <button
-              type="button"
-              onClick={() => navigate("/market")}
-              className="relative mb-12 text-sm text-neutral-300 transition hover:text-yellow-400"
-            >
-              ← بازگشت به بازار
-            </button>
-
-            <div className="relative">
-              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--orange)] text-2xl font-black text-white">
-                ب
-              </div>
-
-              <p className="mb-3 text-sm font-semibold text-[#FF9828]">
-                به برانداز خوش آمدید
-              </p>
-
-              <h1 className="mb-5 text-3xl font-black leading-relaxed sm:text-4xl">
-                شروع فعالیت
-                <br />
-                در بازار معاملات
-              </h1>
-
-              <p className="max-w-sm text-sm leading-8 text-neutral-300">
-                اطلاعات خود را ثبت کنید تا بتوانید به‌عنوان خریدار، فروشنده یا
-                هر دو در بازار فعالیت کنید.
-              </p>
-
-              <div className="mt-10 space-y-4 text-sm text-neutral-200">
-                <p>✓ ثبت اطلاعات هویتی</p>
-                <p>✓ انتخاب نوع فعالیت</p>
-                <p>✓ دسترسی به امکانات بازار</p>
-              </div>
-            </div>
-          </section>
-
-          {/* فرم */}
-          <section className="p-6 sm:p-10 lg:p-12">
-            <div className="mb-8">
-              <span className="mb-3 inline-block rounded-full bg-yellow-100 px-3 py-1 text-xs font-bold text-yellow-800">
-                ثبت‌نام مشتری
+          <div className="auth-body">
+            {/* برند */}
+            <div className="auth-brand">
+              <span className="brand-mark">
+                <Gavel />
               </span>
-
-              <h2 className="text-2xl font-black sm:text-3xl">
-                تکمیل اطلاعات حساب
-              </h2>
-
-              <p className="mt-3 text-sm leading-7 text-neutral-500">
-                اطلاعات زیر را با دقت وارد کنید.
-              </p>
+              <span>
+                <b>تالار حراج</b>
+                <small>بازار معاملات محصولات کشاورزی</small>
+              </span>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
-              {/* نام و نام خانوادگی */}
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <label className="mb-2 block text-sm font-bold">نام</label>
+            <h1 className="auth-title">ثبت‌نام مشتری</h1>
 
-                  <input
-                    className={inputClass}
-                    value={name}
-                    onChange={(e) => {
-                      setName(e.target.value);
-                      setError("");
-                    }}
-                    placeholder="نام شما"
-                    autoComplete="given-name"
-                    required
-                    maxLength={100}
-                  />
+            <p className="auth-sub">
+              اطلاعات هویتی خود را تکمیل کنید تا به‌عنوان خریدار، فروشنده یا هر
+              دو در بازار فعالیت کنید.
+            </p>
+
+            <form onSubmit={handleSubmit} style={{ marginTop: 20 }}>
+              {/* نام و نام خانوادگی */}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 12,
+                }}
+              >
+                <div>
+                  <label className="auth-label">نام</label>
+
+                  <div className="auth-field">
+                    <input
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        setError("");
+                      }}
+                      placeholder="نام شما"
+                      autoComplete="given-name"
+                      required
+                      maxLength={100}
+                    />
+                  </div>
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-bold">
-                    نام خانوادگی
-                  </label>
+                  <label className="auth-label">نام خانوادگی</label>
 
-                  <input
-                    className={inputClass}
-                    value={lastName}
-                    onChange={(e) => {
-                      setLastName(e.target.value);
-                      setError("");
-                    }}
-                    placeholder="نام خانوادگی شما"
-                    autoComplete="family-name"
-                    required
-                    maxLength={100}
-                  />
+                  <div className="auth-field">
+                    <input
+                      value={lastName}
+                      onChange={(e) => {
+                        setLastName(e.target.value);
+                        setError("");
+                      }}
+                      placeholder="نام خانوادگی شما"
+                      autoComplete="family-name"
+                      required
+                      maxLength={100}
+                    />
+                  </div>
                 </div>
               </div>
 
               {/* کد ملی */}
-              <div>
-                <label className="mb-2 block text-sm font-bold">کد ملی</label>
+              <div style={{ marginTop: 16 }}>
+                <label className="auth-label">کد ملی</label>
 
-                <input
-                  className={inputClass}
-                  value={nationalCode}
-                  onChange={(e) => {
-                    setNationalCode(
-                      e.target.value.replace(/\D/g, "").slice(0, 10),
-                    );
-                    setError("");
-                  }}
-                  placeholder="۱۰ رقم کد ملی"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  maxLength={10}
-                  required
-                />
+                <div className="auth-field">
+                  <input
+                    value={nationalCode}
+                    onChange={(e) => {
+                      setNationalCode(
+                        e.target.value.replace(/\D/g, "").slice(0, 10),
+                      );
+                      setError("");
+                    }}
+                    placeholder="۱۰ رقم کد ملی"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    maxLength={10}
+                    required
+                  />
+                  <span className="suffix">کد ملی</span>
+                </div>
               </div>
 
               {/* ایمیل */}
-              <div>
-                <label className="mb-2 block text-sm font-bold">
-                  ایمیل{" "}
-                  <span className="font-normal text-neutral-400">
-                    (اختیاری)
-                  </span>
+              <div style={{ marginTop: 16 }}>
+                <label className="auth-label">
+                  ایمیل <span style={{ color: "var(--ink3)" }}>(اختیاری)</span>
                 </label>
 
-                <input
-                  className={inputClass}
-                  type="email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    setError("");
-                  }}
-                  placeholder="example@email.com"
-                  autoComplete="email"
-                  maxLength={254}
-                />
+                <div className="auth-field">
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setError("");
+                    }}
+                    placeholder="example@email.com"
+                    autoComplete="email"
+                    maxLength={254}
+                  />
+                </div>
               </div>
 
               {/* نقش مشتری */}
-              <div>
-                <label className="mb-3 block text-sm font-bold">
-                  نوع فعالیت شما
-                </label>
+              <div style={{ marginTop: 18 }}>
+                <label className="auth-label">نوع فعالیت شما</label>
 
-                <div className="space-y-3">
-                  {[
-                    {
-                      value: 1 as CustomerRole,
-                      title: "خریدار",
-                      desc: "برای خرید محصولات",
-                    },
-                    {
-                      value: 2 as CustomerRole,
-                      title: "فروشنده",
-                      desc: "برای عرضه محصولات",
-                    },
-                    {
-                      value: 3 as CustomerRole,
-                      title: "خریدار و فروشنده",
-                      desc: "برای خرید و عرضه محصولات",
-                    },
-                  ].map((option) => (
-                    <label
-                      key={option.value}
-                      className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition ${
-                        customerRole === option.value
-                          ? "border-yellow-400 bg-yellow-50"
-                          : "border-[var(--line)] hover:border-neutral-300"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="customerRole"
-                        value={option.value}
-                        checked={customerRole === option.value}
-                        onChange={() => setCustomerRole(option.value)}
-                        className="h-4 w-4 accent-yellow-400"
-                      />
+                <div
+                  style={{ display: "flex", flexDirection: "column", gap: 10 }}
+                >
+                  {roleOptions.map((option) => {
+                    const active = customerRole === option.value;
 
-                      <span className="flex-1">
-                        <span className="block text-sm font-bold">
-                          {option.title}
+                    return (
+                      <label
+                        key={option.value}
+                        onClick={() => setCustomerRole(option.value)}
+                        className="fsel"
+                        style={{
+                          width: "100%",
+                          justifyContent: "flex-start",
+                          gap: 10,
+                          padding: "11px 14px",
+                          borderRadius: 12,
+                          cursor: "pointer",
+                          borderColor: active ? "var(--orange-line)" : undefined,
+                          background: active
+                            ? "var(--orange-soft)"
+                            : "#fff",
+                          color: active ? "var(--orange-deep)" : undefined,
+                        }}
+                      >
+                        <input
+                          type="radio"
+                          name="customerRole"
+                          value={option.value}
+                          checked={active}
+                          onChange={() => setCustomerRole(option.value)}
+                          style={{ accentColor: "var(--orange)" }}
+                        />
+
+                        <span style={{ flex: 1 }}>
+                          <span
+                            style={{
+                              display: "block",
+                              fontSize: 12.5,
+                              fontWeight: 800,
+                              color: active ? "var(--orange-deep)" : "var(--ink)",
+                            }}
+                          >
+                            {option.title}
+                          </span>
+
+                          <span
+                            style={{
+                              display: "block",
+                              fontSize: 10.8,
+                              color: "var(--ink3)",
+                              marginTop: 2,
+                            }}
+                          >
+                            {option.desc}
+                          </span>
                         </span>
-
-                        <span className="mt-1 block text-xs text-neutral-500">
-                          {option.desc}
-                        </span>
-                      </span>
-                    </label>
-                  ))}
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -307,9 +304,11 @@ export default function CustomerRegistration() {
               {error && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-7 text-red-700"
+                  className="auth-error"
+                  style={{ marginTop: 16 }}
                 >
-                  {error}
+                  <ShieldCheck className="ic" />
+                  <span>{error}</span>
                 </div>
               )}
 
@@ -317,9 +316,11 @@ export default function CustomerRegistration() {
               {success && (
                 <div
                   role="status"
-                  className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
+                  className="auth-ok"
+                  style={{ marginTop: 16 }}
                 >
-                  {success}
+                  <ShieldCheck className="ic" />
+                  <span>{success}</span>
                 </div>
               )}
 
@@ -327,16 +328,25 @@ export default function CustomerRegistration() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-xl bg-[var(--orange)] px-5 py-4 font-black text-white transition hover:bg-[var(--orange-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn btn-primary auth-btn"
+                style={{ marginTop: 20 }}
               >
+                <Store className="ic" />
                 {loading ? "در حال ثبت اطلاعات..." : "ثبت‌نام مشتری"}
               </button>
-
-              <p className="text-center text-xs leading-6 text-neutral-400">
-                پیش از ثبت، از صحت اطلاعات هویتی خود اطمینان حاصل کنید.
-              </p>
             </form>
-          </section>
+
+            {/* بازگشت */}
+            <div className="auth-alt">
+              <button type="button" onClick={() => navigate("/market")}>
+                بازگشت به تابلوی بازار
+              </button>
+            </div>
+          </div>
+
+          <div className="auth-foot">
+            پیش از ثبت، از صحت اطلاعات هویتی خود اطمینان حاصل کنید.
+          </div>
         </div>
       </div>
     </main>

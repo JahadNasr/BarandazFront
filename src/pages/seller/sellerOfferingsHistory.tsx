@@ -14,13 +14,16 @@ import {
 } from "../../api/offeringAttachmentApi";
 
 import {
-  Paperclip,
-  Upload,
-  FileText,
+  ClipboardList,
   File,
+  FileText,
   Image,
-  Trash2,
+  PackageOpen,
+  Paperclip,
   RefreshCw,
+  Trash2,
+  Upload,
+  X,
 } from "lucide-react";
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
@@ -135,142 +138,142 @@ export default function CustomerOfferingsHistory() {
     };
   }, [selectedOffering]);
 
-  // وضعیت‌های Enum بک‌اند
+  // وضعیت‌های Enum بک‌اند — متن وضعیت‌ها حفظ شده و فقط تگ دیزاین‌سیستم اعمال می‌شود
   const getStatusInfo = (status: number | string) => {
     const normalizedStatus = String(status).toLowerCase();
 
-    const statuses: Record<string, { text: string; className: string }> = {
+    const statuses: Record<string, { text: string; tagClass: string }> = {
       "0": {
         text: "پیش‌نویس",
-        className: "bg-neutral-100 text-neutral-700",
+        tagClass: "st-done",
       },
       draft: {
         text: "پیش‌نویس",
-        className: "bg-neutral-100 text-neutral-700",
+        tagClass: "st-done",
       },
 
       "1": {
         text: "در انتظار تأیید ناظر",
-        className: "bg-yellow-100 text-yellow-700",
+        tagClass: "st-fill",
       },
       pendingapproval: {
         text: "در انتظار تأیید ناظر",
-        className: "bg-yellow-100 text-yellow-700",
+        tagClass: "st-fill",
       },
 
       "2": {
         text: "تأیید شده و آماده عرضه",
-        className: "bg-blue-100 text-blue-700",
+        tagClass: "st-fill",
       },
       readyforboard: {
         text: "تأیید شده و آماده عرضه",
-        className: "bg-blue-100 text-blue-700",
+        tagClass: "st-fill",
       },
 
       "3": {
         text: "در حال معامله",
-        className: "bg-green-100 text-green-700",
+        tagClass: "st-open",
       },
       available: {
         text: "در حال معامله",
-        className: "bg-green-100 text-green-700",
+        tagClass: "st-open",
       },
 
       "4": {
         text: "بخشی رزرو شده",
-        className: "bg-indigo-100 text-indigo-700",
+        tagClass: "st-fill",
       },
       partiallyreserved: {
         text: "بخشی رزرو شده",
-        className: "bg-indigo-100 text-indigo-700",
+        tagClass: "st-fill",
       },
 
       "5": {
         text: "کاملاً رزرو شده",
-        className: "bg-purple-100 text-purple-700",
+        tagClass: "st-fill",
       },
       fullyreserved: {
         text: "کاملاً رزرو شده",
-        className: "bg-purple-100 text-purple-700",
+        tagClass: "st-fill",
       },
 
       "6": {
         text: "فروخته شده و تسویه شده",
-        className: "bg-green-100 text-green-700",
+        tagClass: "st-done",
       },
       sold: {
         text: "فروخته شده و تسویه شده",
-        className: "bg-green-100 text-green-700",
+        tagClass: "st-done",
       },
 
       "7": {
         text: "تجمیع شده",
-        className: "bg-blue-100 text-blue-700",
+        tagClass: "st-done",
       },
       aggregated: {
         text: "تجمیع شده",
-        className: "bg-blue-100 text-blue-700",
+        tagClass: "st-done",
       },
 
       "8": {
         text: "مهلت عرضه به پایان رسیده",
-        className: "bg-neutral-100 text-neutral-700",
+        tagClass: "st-done",
       },
       expired: {
         text: "مهلت عرضه به پایان رسیده",
-        className: "bg-neutral-100 text-neutral-700",
+        tagClass: "st-done",
       },
 
       "9": {
         text: "لغو شده",
-        className: "bg-red-100 text-red-700",
+        tagClass: "st-done",
       },
       canceled: {
         text: "لغو شده",
-        className: "bg-red-100 text-red-700",
+        tagClass: "st-done",
       },
 
       "10": {
         text: "نیازمند اصلاح",
-        className: "bg-orange-100 text-orange-700",
+        tagClass: "st-fill",
       },
       modificationrquirement: {
         text: "نیازمند اصلاح",
-        className: "bg-orange-100 text-orange-700",
+        tagClass: "st-fill",
       },
 
       "11": {
         text: "تأیید شده توسط کارگزار",
-        className: "bg-green-100 text-green-700",
+        tagClass: "st-open",
       },
       approvedbybroker: {
         text: "تأیید شده توسط کارگزار",
-        className: "bg-green-100 text-green-700",
+        tagClass: "st-open",
       },
 
       "12": {
         text: "رد شده توسط کارگزار",
-        className: "bg-red-100 text-red-700",
+        tagClass: "st-done",
       },
       rejectedbybroker: {
         text: "رد شده توسط کارگزار",
-        className: "bg-red-100 text-red-700",
+        tagClass: "st-done",
       },
 
       "13": {
         text: "در انتظار تأیید کارگزار",
-        className: "bg-yellow-100 text-yellow-700",
+        tagClass: "st-fill",
       },
       pendingtobrokerapproval: {
         text: "در انتظار تأیید کارگزار",
-        className: "bg-yellow-100 text-yellow-700",
+        tagClass: "st-fill",
       },
     };
 
     return (
       statuses[normalizedStatus] ?? {
         text: "نامشخص",
-        className: "bg-neutral-100 text-neutral-700",
+        tagClass: "st-done",
       }
     );
   };
@@ -325,9 +328,26 @@ export default function CustomerOfferingsHistory() {
     label: string;
     value: string | number;
   }) => (
-    <div className="rounded-2xl bg-[#FAFAFC] p-4">
-      <p className="text-xs font-bold text-neutral-500">{label}</p>
-      <p className="mt-2 break-words text-sm font-black text-neutral-800">
+    <div
+      style={{
+        background: "var(--bg)",
+        borderRadius: "var(--r-sm)",
+        padding: "12px 14px",
+      }}
+    >
+      <p style={{ fontSize: 11, fontWeight: 700, color: "var(--ink3)" }}>
+        {label}
+      </p>
+
+      <p
+        style={{
+          marginTop: 4,
+          fontSize: 12.8,
+          fontWeight: 800,
+          color: "var(--ink)",
+          overflowWrap: "anywhere",
+        }}
+      >
         {value || "-"}
       </p>
     </div>
@@ -424,280 +444,279 @@ export default function CustomerOfferingsHistory() {
     const extension = fileName.split(".").pop()?.toLowerCase();
 
     if (["jpg", "jpeg", "png", "gif", "webp"].includes(extension ?? "")) {
-      return <Image className="h-6 w-6 text-green-600" />;
+      return <Image className="ic" style={{ color: "var(--green)" }} />;
     }
 
     if (extension === "pdf") {
-      return <FileText className="h-6 w-6 text-red-600" />;
+      return <FileText className="ic" style={{ color: "var(--red)" }} />;
     }
 
-    return <File className="h-6 w-6 text-blue-600" />;
+    return <File className="ic" style={{ color: "var(--blue)" }} />;
   };
 
   return (
-    <main
-      dir="rtl"
-      className="min-h-screen bg-[#F6F6F9] text-[#2F2F38]"
-      style={{
-        fontFamily: "var(--font-fa)",
-      }}
-    >
-      {/* Header */}
-      <header className="border-b border-[#E9E9EF] bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
-          <div>
-            <p className="text-xs font-bold text-yellow-700">مدیریت عرضه</p>
+    <div className="page">
+      {/* ================= سرصفحه ================= */}
 
-            <h1 className="mt-1 text-2xl font-black">تاریخچه عرضه‌ها</h1>
+      <div className="page-head">
+        <div>
+          <h1>تاریخچه عرضه‌ها</h1>
 
-            <p className="mt-2 text-sm text-neutral-500">
-              مشاهده تمام عرضه‌هایی که تاکنون ثبت کرده‌اید.
+          <p>مشاهده تمام عرضه‌هایی که تاکنون ثبت کرده‌اید.</p>
+        </div>
+      </div>
+
+      {/* خطا */}
+
+      {error && (
+        <div
+          role="alert"
+          className="auth-error"
+          style={{ marginBottom: 16, background: "var(--red-soft)" }}
+        >
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* ================= آمار ================= */}
+
+      <section className="stats">
+        <div className="stat">
+          <span className="stat-ico i-navy">
+            <ClipboardList className="ic" />
+          </span>
+
+          <span>
+            <span className="stat-lbl">مجموع عرضه‌ها</span>
+
+            <div className="stat-val">
+              {loading ? "…" : offerings.length.toLocaleString("fa-IR")}
+              <small> مورد از ابتدا</small>
+            </div>
+          </span>
+        </div>
+      </section>
+
+      {/* Loading */}
+
+      {loading && (
+        <div
+          style={{
+            minHeight: 420,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <div style={{ textAlign: "center" }}>
+            <div
+              style={{
+                width: 38,
+                height: 38,
+                margin: "0 auto",
+                borderRadius: "50%",
+                border: "3.5px solid var(--line)",
+                borderTopColor: "var(--orange)",
+                animation: "spin 0.9s linear infinite",
+              }}
+            />
+
+            <p
+              style={{
+                marginTop: 14,
+                fontSize: 12.5,
+                fontWeight: 700,
+                color: "var(--ink2)",
+              }}
+            >
+              در حال دریافت اطلاعات...
             </p>
           </div>
-
-          <button
-            type="button"
-            onClick={() => navigate("/seller/dashboard")}
-            className="shrink-0 rounded-xl border border-[#E9E9EF] bg-white px-4 py-3 text-sm font-bold transition hover:bg-[#F6F6F9]"
-          >
-            بازگشت به داشبورد
-          </button>
         </div>
-      </header>
+      )}
 
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-        {/* Summary */}
-        <section className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-3xl bg-white p-6 shadow-sm">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-bold text-neutral-500">
-                  مجموع عرضه‌ها
-                </p>
+      {/* Empty */}
 
-                <p className="mt-3 text-3xl font-black">
-                  {loading ? "..." : offerings.length}
-                </p>
-              </div>
-
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-yellow-100 text-xl">
-                📦
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Error */}
-        {error && (
+      {!loading && !error && offerings.length === 0 && (
+        <section className="panel">
           <div
-            role="alert"
-            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm leading-7 text-red-700"
+            style={{
+              padding: "56px 24px",
+              textAlign: "center",
+            }}
           >
-            {error}
-          </div>
-        )}
-
-        {/* Loading */}
-        {loading && (
-          <section className="overflow-hidden rounded-3xl bg-white shadow-sm">
-            <div className="animate-pulse p-6">
-              <div className="h-5 w-40 rounded bg-neutral-200" />
-
-              <div className="mt-6 space-y-4">
-                <div className="h-16 rounded-2xl bg-neutral-100" />
-                <div className="h-16 rounded-2xl bg-neutral-100" />
-                <div className="h-16 rounded-2xl bg-neutral-100" />
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* Empty */}
-        {!loading && !error && offerings.length === 0 && (
-          <section className="rounded-3xl bg-white px-6 py-16 text-center shadow-sm">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-[#F6F6F9] text-3xl">
-              📦
+            <div
+              style={{
+                width: 62,
+                height: 62,
+                margin: "0 auto",
+                borderRadius: 18,
+                background: "var(--navy-soft)",
+                color: "var(--navy)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <PackageOpen style={{ width: 28, height: 28 }} />
             </div>
 
-            <h2 className="mt-6 text-xl font-black">
+            <h2
+              style={{
+                marginTop: 16,
+                fontSize: 14.5,
+                fontWeight: 900,
+                color: "var(--navy)",
+              }}
+            >
               هنوز عرضه‌ای ثبت نکرده‌اید
             </h2>
 
-            <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-neutral-500">
+            <p
+              style={{
+                marginTop: 6,
+                fontSize: 12,
+                color: "var(--ink2)",
+                maxWidth: 420,
+                marginInline: "auto",
+                lineHeight: 1.9,
+              }}
+            >
               بعد از ثبت اولین عرضه، تاریخچه عرضه‌های شما در این بخش نمایش داده
               می‌شود.
             </p>
 
             <button
               type="button"
-              onClick={() => navigate("/customer/create-offering")}
-              className="mt-6 rounded-xl bg-[#FF9828] px-6 py-3 text-sm font-black text-white transition hover:bg-[#EF7D00]"
+              onClick={() => navigate("/seller/offerings/create")}
+              className="btn btn-primary"
+              style={{ marginTop: 18 }}
             >
+              <Upload className="ic" />
               ثبت عرضه جدید
             </button>
-          </section>
-        )}
+          </div>
+        </section>
+      )}
 
-        {/* Offerings */}
-        {!loading && !error && offerings.length > 0 && (
-          <section className="overflow-hidden rounded-3xl bg-white shadow-sm">
-            <div className="border-b border-[#F1F1F5] px-6 py-5 sm:px-8">
-              <h2 className="font-black">تاریخچه عرضه‌ها</h2>
+      {/* ================= جدول تاریخچه ================= */}
 
-              <p className="mt-1 text-xs text-neutral-500">
-                {offerings.length} عرضه ثبت شده
-              </p>
-            </div>
+      {!loading && !error && offerings.length > 0 && (
+        <section className="panel">
+          <div className="panel-head">
+            <ClipboardList className="ic" />
+            <h2>تاریخچه عرضه‌ها</h2>
 
-            {/* Desktop Table */}
-            <div className="hidden overflow-x-auto md:block">
-              <table className="w-full text-right">
-                <thead className="bg-[#FAFAFC]">
-                  <tr>
-                    <th className="px-6 py-4 text-xs font-bold text-neutral-500">
-                      محصول
-                    </th>
+            <span style={{ fontSize: 11, color: "var(--ink3)" }}>
+              همه عرضه‌های ثبت‌شده شما
+            </span>
 
-                    <th className="px-6 py-4 text-xs font-bold text-neutral-500">
-                      مقدار
-                    </th>
+            <span className="lg" style={{ marginInlineStart: "auto" }}>
+              <i></i>
+              {offerings.length.toLocaleString("fa-IR")} عرضه ثبت شده
+            </span>
+          </div>
 
-                    <th className="px-6 py-4 text-xs font-bold text-neutral-500">
-                      قیمت
-                    </th>
+          <div className="tbl-wrap">
+            <table className="tbl" style={{ minWidth: 880 }}>
+              <thead>
+                <tr>
+                  <th>محصول</th>
+                  <th>مقدار</th>
+                  <th>قیمت</th>
+                  <th>تاریخ ثبت</th>
+                  <th>وضعیت</th>
+                  <th>جزئیات</th>
+                </tr>
+              </thead>
 
-                    <th className="px-6 py-4 text-xs font-bold text-neutral-500">
-                      تاریخ ثبت
-                    </th>
+              <tbody>
+                {offerings.map((offering, index) => {
+                  const status = getStatusInfo(offering.status);
 
-                    <th className="px-6 py-4 text-xs font-bold text-neutral-500">
-                      وضعیت
-                    </th>
-
-                    <th className="px-6 py-4 text-xs font-bold text-neutral-500">
-                      جزئیات
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody className="divide-y divide-[#F1F1F5]">
-                  {offerings.map((offering, index) => {
-                    const status = getStatusInfo(offering.status);
-
-                    return (
-                      <tr
-                        key={`${offering.productName}-${offering.createDate}-${index}`}
-                        className="transition hover:bg-[#FAFAFC]"
-                      >
-                        <td className="px-6 py-5">
-                          <div className="font-black">
-                            {offering.productName}
-                          </div>
-                        </td>
-
-                        <td className="px-6 py-5">
-                          <span className="font-bold">
-                            {offering.amount || "-"}
-                          </span>
-                        </td>
-
-                        <td className="px-6 py-5">
-                          <span className="font-bold">
-                            {formatPrice(offering.price)}
-                          </span>
-                        </td>
-
-                        <td className="px-6 py-5 text-sm text-neutral-600">
-                          {formatDate(offering.createDate)}
-                        </td>
-
-                        <td className="px-6 py-5">
-                          <span
-                            className={`inline-flex rounded-full px-3 py-1.5 text-xs font-bold ${status.className}`}
-                          >
-                            {status.text}
-                          </span>
-                        </td>
-
-                        <td className="px-6 py-5">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedOffering(offering)}
-                            className="rounded-xl bg-[#FF9828] px-4 py-2 text-xs font-black text-white transition hover:bg-[#EF7D00]"
-                          >
-                            جزئیات
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Mobile */}
-            <div className="divide-y divide-[#F1F1F5] md:hidden">
-              {offerings.map((offering, index) => {
-                const status = getStatusInfo(offering.status);
-
-                return (
-                  <div
-                    key={`${offering.productName}-${offering.createDate}-${index}`}
-                    className="p-5"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <h3 className="font-black">{offering.productName}</h3>
-
-                        <p className="mt-2 text-sm text-neutral-500">
-                          مقدار:{" "}
-                          <span className="font-bold text-neutral-800">
-                            {offering.amount || "-"}
-                          </span>
-                        </p>
-
-                        <p className="mt-2 text-sm text-neutral-500">
-                          قیمت:{" "}
-                          <span className="font-bold text-neutral-800">
-                            {formatPrice(offering.price)}
-                          </span>
-                        </p>
-                      </div>
-
-                      <span
-                        className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold ${status.className}`}
-                      >
-                        {status.text}
-                      </span>
-                    </div>
-
-                    <div className="mt-5 flex items-center justify-between rounded-xl bg-[#FAFAFC] px-4 py-3 text-xs">
-                      <span className="text-neutral-500">تاریخ ثبت</span>
-
-                      <span className="font-bold">
-                        {formatDate(offering.createDate)}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setSelectedOffering(offering)}
-                      className="mt-4 w-full rounded-xl bg-[#FF9828] px-4 py-3 text-sm font-black text-white transition hover:bg-[#EF7D00]"
+                  return (
+                    <tr
+                      key={`${offering.productName}-${offering.createDate}-${index}`}
                     >
-                      مشاهده جزئیات
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
-      </div>
+                      {/* محصول */}
 
-      {/* Details Modal */}
+                      <td className="prod">
+                        <b>{offering.productName}</b>
+                      </td>
+
+                      {/* مقدار */}
+
+                      <td className="qty">
+                        <b>{offering.amount || "-"}</b>
+                      </td>
+
+                      {/* قیمت */}
+
+                      <td className="price">
+                        <b>{formatPrice(offering.price)}</b>
+                        <div className="sub">تومان</div>
+                      </td>
+
+                      {/* تاریخ و ساعت ثبت */}
+
+                      <td style={{ whiteSpace: "nowrap" }}>
+                        <b style={{ fontSize: 12.3, color: "var(--ink)" }}>
+                          {formatDate(offering.createDate)}
+                        </b>
+
+                        <div
+                          style={{
+                            fontSize: 10.5,
+                            color: "var(--ink3)",
+                            marginTop: 2,
+                          }}
+                        >
+                          ساعت {formatTime(offering.createDate)}
+                        </div>
+                      </td>
+
+                      {/* وضعیت */}
+
+                      <td>
+                        <span className={`status-tag ${status.tagClass}`}>
+                          <i></i>
+                          {status.text}
+                        </span>
+                      </td>
+
+                      {/* جزئیات */}
+
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedOffering(offering)}
+                          className="btn btn-primary"
+                          style={{ padding: "7px 13px", fontSize: 11.5 }}
+                        >
+                          جزئیات
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {/* ================= مودال جزئیات و پیوست‌ها ================= */}
+
       {selectedOffering && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          className="fixed inset-0 z-50"
+          style={{
+            background: "rgba(46,49,89,.45)",
+            padding: 16,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
           onClick={() => setSelectedOffering(null)}
         >
           <section
@@ -705,98 +724,144 @@ export default function CustomerOfferingsHistory() {
             aria-modal="true"
             aria-labelledby="offering-details-title"
             onClick={(event) => event.stopPropagation()}
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white shadow-2xl"
+            className="panel"
+            style={{
+              width: "100%",
+              maxWidth: 720,
+              maxHeight: "90vh",
+              overflowY: "auto",
+            }}
           >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-[#F1F1F5] px-6 py-5">
-              <div>
-                <p className="text-xs font-bold text-yellow-700">
-                  اطلاعات عرضه
-                </p>
+            {/* سرصفحه مودال */}
 
-                <h2
-                  id="offering-details-title"
-                  className="mt-1 text-xl font-black"
-                >
-                  جزئیات عرضه
-                </h2>
-              </div>
+            <div className="panel-head">
+              <FileText className="ic" />
+              <h2 id="offering-details-title">جزئیات عرضه</h2>
+
+              <span style={{ fontSize: 11, color: "var(--ink3)" }}>
+                اطلاعات عرضه
+              </span>
 
               <button
                 type="button"
                 onClick={() => setSelectedOffering(null)}
                 aria-label="بستن"
-                className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F6F6F9] text-xl transition hover:bg-neutral-200"
+                className="btn btn-ghost"
+                style={{
+                  marginInlineStart: "auto",
+                  padding: "6px 9px",
+                }}
               >
-                ×
+                <X className="ic-sm" />
               </button>
             </div>
 
-            {/* Modal Content */}
-            <div className="space-y-7 p-6">
-              {/* Offering Information */}
-              <div>
-                <div className="mb-6 flex items-center justify-between gap-3">
-                  <h3 className="text-lg font-black">
-                    {selectedOffering.productName}
-                  </h3>
+            <div
+              className="card-b"
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 20,
+              }}
+            >
+              {/* اطلاعات کلی عرضه */}
 
-                  {(() => {
-                    const status = getStatusInfo(selectedOffering.status);
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  flexWrap: "wrap",
+                }}
+              >
+                <h3
+                  style={{
+                    fontSize: 15.5,
+                    fontWeight: 900,
+                    color: "var(--navy)",
+                  }}
+                >
+                  {selectedOffering.productName}
+                </h3>
 
-                    return (
-                      <span
-                        className={`shrink-0 rounded-full px-3 py-2 text-xs font-bold ${status.className}`}
-                      >
-                        {status.text}
-                      </span>
-                    );
-                  })()}
-                </div>
+                {(() => {
+                  const status = getStatusInfo(selectedOffering.status);
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <DetailItem
-                    label="نام محصول"
-                    value={selectedOffering.productName}
-                  />
-
-                  <DetailItem
-                    label="مقدار عرضه"
-                    value={selectedOffering.amount || "-"}
-                  />
-
-                  <DetailItem
-                    label="قیمت"
-                    value={formatPrice(selectedOffering.price)}
-                  />
-
-                  <DetailItem
-                    label="نام کارگزار"
-                    value={selectedOffering.supplierBrokerName || "تعیین نشده"}
-                  />
-
-                  <DetailItem
-                    label="تاریخ ثبت"
-                    value={formatDate(selectedOffering.createDate)}
-                  />
-
-                  <DetailItem
-                    label="ساعت ثبت"
-                    value={formatTime(selectedOffering.createDate)}
-                  />
-                </div>
+                  return (
+                    <span className={`status-tag ${status.tagClass}`}>
+                      <i></i>
+                      {status.text}
+                    </span>
+                  );
+                })()}
               </div>
 
-              {/* Attachments */}
-              <div className="border-t border-[#F1F1F5] pt-6">
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Paperclip className="h-5 w-5 text-yellow-700" />
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+                  gap: 10,
+                }}
+              >
+                <DetailItem
+                  label="نام محصول"
+                  value={selectedOffering.productName}
+                />
 
-                    <h3 className="font-black">پیوست‌های عرضه</h3>
+                <DetailItem
+                  label="مقدار عرضه"
+                  value={selectedOffering.amount || "-"}
+                />
 
-                    <span className="rounded-full bg-yellow-100 px-2 py-1 text-xs font-bold text-yellow-800">
-                      {attachments.length}
+                <DetailItem
+                  label="قیمت"
+                  value={formatPrice(selectedOffering.price)}
+                />
+
+                <DetailItem
+                  label="نام کارگزار"
+                  value={selectedOffering.supplierBrokerName || "تعیین نشده"}
+                />
+
+                <DetailItem
+                  label="تاریخ ثبت"
+                  value={formatDate(selectedOffering.createDate)}
+                />
+
+                <DetailItem
+                  label="ساعت ثبت"
+                  value={formatTime(selectedOffering.createDate)}
+                />
+              </div>
+
+              {/* پیوست‌های عرضه */}
+
+              <div
+                style={{
+                  borderTop: "1px solid var(--line-2)",
+                  paddingTop: 16,
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 10,
+                    marginBottom: 12,
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <Paperclip className="ic" />
+
+                    <h3 style={{ fontSize: 13, fontWeight: 900 }}>
+                      پیوست‌های عرضه
+                    </h3>
+
+                    <span className="badge b-src">
+                      {attachments.length.toLocaleString("fa-IR")}
                     </span>
                   </div>
 
@@ -821,48 +886,114 @@ export default function CustomerOfferingsHistory() {
                         setAttachmentsLoading(false);
                       }
                     }}
-                    className="flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-800 disabled:opacity-50"
+                    className="btn btn-ghost"
+                    style={{ padding: "6px 11px", fontSize: 11.5 }}
                   >
                     <RefreshCw
-                      size={14}
-                      className={attachmentsLoading ? "animate-spin" : ""}
+                      className="ic-sm"
+                      style={
+                        attachmentsLoading
+                          ? { animation: "spin 0.9s linear infinite" }
+                          : undefined
+                      }
                     />
                     بروزرسانی
                   </button>
                 </div>
 
                 {attachmentsLoading ? (
-                  <div className="rounded-2xl bg-[#FAFAFC] p-6 text-center text-sm text-neutral-500">
+                  <div
+                    style={{
+                      background: "var(--bg)",
+                      borderRadius: "var(--r-md)",
+                      padding: 22,
+                      textAlign: "center",
+                      fontSize: 12.3,
+                      color: "var(--ink2)",
+                    }}
+                  >
                     در حال دریافت پیوست‌ها...
                   </div>
                 ) : attachmentsError ? (
-                  <div className="rounded-2xl bg-red-50 p-4 text-sm text-red-600">
-                    {attachmentsError}
+                  <div role="alert" className="auth-error">
+                    <span>{attachmentsError}</span>
                   </div>
                 ) : attachments.length === 0 ? (
-                  <div className="rounded-2xl bg-[#FAFAFC] p-7 text-center">
-                    <Paperclip className="mx-auto h-8 w-8 text-neutral-300" />
+                  <div
+                    style={{
+                      background: "var(--bg)",
+                      borderRadius: "var(--r-md)",
+                      padding: 26,
+                      textAlign: "center",
+                    }}
+                  >
+                    <Paperclip
+                      className="ic"
+                      style={{ color: "var(--ink3)", margin: "0 auto" }}
+                    />
 
-                    <p className="mt-3 text-sm text-neutral-500">
+                    <p
+                      style={{
+                        marginTop: 10,
+                        fontSize: 12,
+                        color: "var(--ink2)",
+                      }}
+                    >
                       هنوز پیوستی برای این عرضه ثبت نشده است.
                     </p>
                   </div>
                 ) : (
-                  <div className="space-y-3">
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 10,
+                    }}
+                  >
                     {attachments.map((attachment) => (
                       <div
                         key={attachment.id}
-                        className="flex items-center justify-between gap-3 rounded-2xl border border-[#F1F1F5] p-4"
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: 12,
+                          border: "1px solid var(--line)",
+                          borderRadius: "var(--r-md)",
+                          padding: "11px 14px",
+                        }}
                       >
-                        <div className="flex min-w-0 items-center gap-3">
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 11,
+                            minWidth: 0,
+                          }}
+                        >
                           {getFileIcon(attachment.fileName)}
 
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-bold text-neutral-800">
+                          <div style={{ minWidth: 0 }}>
+                            <p
+                              style={{
+                                fontSize: 12.5,
+                                fontWeight: 800,
+                                color: "var(--ink)",
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
                               {attachment.fileName}
                             </p>
 
-                            <p className="mt-1 text-xs text-neutral-500">
+                            <p
+                              style={{
+                                marginTop: 2,
+                                fontSize: 10.8,
+                                color: "var(--ink3)",
+                              }}
+                            >
                               {formatFileSize(attachment.fileSize)}
                               {" · "}
                               {formatDate(attachment.uploadedAt)}
@@ -870,34 +1001,67 @@ export default function CustomerOfferingsHistory() {
                           </div>
                         </div>
 
-                        <span className="shrink-0 rounded-lg bg-neutral-100 px-3 py-2 text-xs text-neutral-500">
-                          پیوست
-                        </span>
+                        <span className="badge b-third">پیوست</span>
                       </div>
                     ))}
                   </div>
                 )}
               </div>
 
-              {/* Upload Attachments */}
-              <div className="border-t border-[#F1F1F5] pt-6">
-                <div className="mb-4 flex items-center gap-2">
-                  <Upload className="h-5 w-5 text-yellow-700" />
+              {/* بارگذاری پیوست جدید */}
 
-                  <h3 className="font-black">افزودن پیوست جدید</h3>
+              <div
+                style={{
+                  borderTop: "1px solid var(--line-2)",
+                  paddingTop: 16,
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <Upload className="ic" />
+
+                  <h3 style={{ fontSize: 13, fontWeight: 900 }}>
+                    افزودن پیوست جدید
+                  </h3>
                 </div>
 
                 <label
                   htmlFor="offering-attachment-input"
-                  className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-neutral-300 bg-[#FAFAFC] p-7 text-center transition hover:border-yellow-500 hover:bg-yellow-50"
+                  style={{
+                    marginTop: 12,
+                    display: "flex",
+                    cursor: "pointer",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    textAlign: "center",
+                    borderRadius: "var(--r-md)",
+                    border: "1.5px dashed var(--orange-line)",
+                    background: "var(--orange-soft)",
+                    padding: 26,
+                  }}
                 >
-                  <Upload className="mb-3 h-9 w-9 text-yellow-700" />
+                  <Upload
+                    className="ic-lg"
+                    style={{ color: "var(--orange-deep)", marginBottom: 10 }}
+                  />
 
-                  <span className="text-sm font-bold text-neutral-800">
+                  <span
+                    style={{
+                      fontSize: 12.8,
+                      fontWeight: 800,
+                      color: "var(--navy)",
+                    }}
+                  >
                     برای انتخاب فایل کلیک کنید
                   </span>
 
-                  <span className="mt-2 text-xs text-neutral-500">
+                  <span
+                    style={{
+                      marginTop: 4,
+                      fontSize: 11,
+                      color: "var(--ink2)",
+                    }}
+                  >
                     حداکثر حجم هر فایل: ۲۰ مگابایت
                   </span>
 
@@ -907,31 +1071,77 @@ export default function CustomerOfferingsHistory() {
                     multiple
                     disabled={uploading}
                     className="hidden"
+                    style={{ display: "none" }}
                     onChange={handleFileChange}
                   />
                 </label>
 
-                {/* Selected Files */}
+                {/* فایل‌های انتخاب‌شده */}
+
                 {selectedFiles.length > 0 && (
-                  <div className="mt-5 space-y-3">
-                    <p className="text-sm font-bold text-neutral-700">
-                      فایل‌های انتخاب‌شده ({selectedFiles.length})
+                  <div
+                    style={{
+                      marginTop: 14,
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 8,
+                    }}
+                  >
+                    <p
+                      style={{
+                        fontSize: 12.3,
+                        fontWeight: 800,
+                        color: "var(--ink)",
+                      }}
+                    >
+                      فایل‌های انتخاب‌شده (
+                      {selectedFiles.length.toLocaleString("fa-IR")})
                     </p>
 
                     {selectedFiles.map((file, index) => (
                       <div
                         key={`${file.name}-${file.size}-${index}`}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 p-3"
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: 12,
+                          border: "1px solid var(--line)",
+                          borderRadius: "var(--r-sm)",
+                          padding: "9px 12px",
+                        }}
                       >
-                        <div className="flex min-w-0 items-center gap-3">
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 10,
+                            minWidth: 0,
+                          }}
+                        >
                           {getFileIcon(file.name)}
 
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-bold">
+                          <div style={{ minWidth: 0 }}>
+                            <p
+                              style={{
+                                fontSize: 12.3,
+                                fontWeight: 800,
+                                color: "var(--ink)",
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
                               {file.name}
                             </p>
 
-                            <p className="mt-1 text-xs text-neutral-500">
+                            <p
+                              style={{
+                                marginTop: 2,
+                                fontSize: 10.8,
+                                color: "var(--ink3)",
+                              }}
+                            >
                               {formatFileSize(file.size)}
                             </p>
                           </div>
@@ -941,50 +1151,62 @@ export default function CustomerOfferingsHistory() {
                           type="button"
                           disabled={uploading}
                           onClick={() => removeSelectedFile(index)}
-                          className="rounded-lg p-2 text-red-500 transition hover:bg-red-50 disabled:opacity-50"
+                          style={{ color: "var(--red)", padding: 6 }}
                           title="حذف از لیست انتخاب‌شده‌ها"
                         >
-                          <Trash2 size={18} />
+                          <Trash2 className="ic-sm" />
                         </button>
                       </div>
                     ))}
                   </div>
                 )}
 
-                {/* Upload Messages */}
+                {/* پیام‌های آپلود */}
+
                 {uploadError && (
                   <div
                     role="alert"
-                    className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+                    className="auth-error"
+                    style={{ marginTop: 12 }}
                   >
-                    {uploadError}
+                    <span>{uploadError}</span>
                   </div>
                 )}
 
                 {uploadSuccess && (
                   <div
                     role="status"
-                    className="mt-4 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700"
+                    className="auth-ok"
+                    style={{ marginTop: 12 }}
                   >
-                    {uploadSuccess}
+                    <span>{uploadSuccess}</span>
                   </div>
                 )}
 
-                {/* Upload Button */}
+                {/* دکمه بارگذاری */}
+
                 <button
                   type="button"
                   onClick={handleUpload}
                   disabled={uploading || selectedFiles.length === 0}
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF9828] px-5 py-3 text-sm font-black text-white transition hover:bg-[#EF7D00] disabled:cursor-not-allowed disabled:bg-neutral-300"
+                  className="btn btn-primary"
+                  style={{
+                    marginTop: 14,
+                    width: "100%",
+                    justifyContent: "center",
+                  }}
                 >
                   {uploading ? (
                     <>
-                      <RefreshCw className="h-4 w-4 animate-spin" />
+                      <RefreshCw
+                        className="ic-sm"
+                        style={{ animation: "spin 0.9s linear infinite" }}
+                      />
                       در حال بارگذاری...
                     </>
                   ) : (
                     <>
-                      <Upload className="h-4 w-4" />
+                      <Upload className="ic-sm" />
                       بارگذاری پیوست‌ها
                     </>
                   )}
@@ -994,7 +1216,8 @@ export default function CustomerOfferingsHistory() {
               <button
                 type="button"
                 onClick={() => setSelectedOffering(null)}
-                className="w-full rounded-xl border border-[#E9E9EF] bg-white px-5 py-3 text-sm font-bold transition hover:bg-[#F6F6F9]"
+                className="btn btn-ghost"
+                style={{ width: "100%", justifyContent: "center" }}
               >
                 بستن جزئیات
               </button>
@@ -1002,6 +1225,6 @@ export default function CustomerOfferingsHistory() {
           </section>
         </div>
       )}
-    </main>
+    </div>
   );
 }

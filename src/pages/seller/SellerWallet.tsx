@@ -1,6 +1,18 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  BadgeCheck,
+  Banknote,
+  Clock,
+  Download,
+  FileText,
+  Landmark,
+  Percent,
+  RefreshCw,
+  Wallet as WalletIcon,
+} from "lucide-react";
 
 import {
   getCustomerWallet,
@@ -14,7 +26,7 @@ function getWalletStatus(status: number) {
       return {
         title: "در انتظار تأیید",
         description: "کیف پول شما در انتظار تأیید از طرف بانک است.",
-        className: "bg-yellow-100 text-yellow-800",
+        tagClass: "st-fill",
       };
 
     case 2:
@@ -22,7 +34,7 @@ function getWalletStatus(status: number) {
         title: "فعال",
         description:
           "کیف پول شما فعال است و امکان انجام عملیات مالی وجود دارد.",
-        className: "bg-green-100 text-green-700",
+        tagClass: "st-open",
       };
 
     case 3:
@@ -30,7 +42,7 @@ function getWalletStatus(status: number) {
         title: "غیرفعال",
         description:
           "کیف پول شما غیرفعال است و امکان انجام عملیات مالی وجود ندارد.",
-        className: "bg-gray-100 text-gray-700",
+        tagClass: "st-done",
       };
 
     case 4:
@@ -38,14 +50,14 @@ function getWalletStatus(status: number) {
         title: "مسدود",
         description:
           "کیف پول شما توسط سامانه مسدود شده است. برای اطلاعات بیشتر با پشتیبانی تماس بگیرید.",
-        className: "bg-red-100 text-red-700",
+        tagClass: "st-fill",
       };
 
     default:
       return {
         title: "نامشخص",
         description: "وضعیت کیف پول مشخص نیست.",
-        className: "bg-gray-100 text-gray-700",
+        tagClass: "st-done",
       };
   }
 }
@@ -55,57 +67,57 @@ function getTransactionType(type: number) {
     case 1:
       return {
         title: "واریز",
-        icon: "↓",
-        className: "text-green-700 bg-green-100",
-        amountClass: "text-green-700",
+        icon: ArrowDownLeft,
+        icoClass: "i-green",
+        sign: 1,
       };
 
     case 2:
       return {
         title: "برداشت",
-        icon: "↑",
-        className: "text-red-700 bg-red-100",
-        amountClass: "text-red-700",
+        icon: ArrowUpRight,
+        icoClass: "i-red",
+        sign: -1,
       };
 
     case 3:
       return {
         title: "خرید",
-        icon: "🛒",
-        className: "text-red-700 bg-red-100",
-        amountClass: "text-red-700",
+        icon: Banknote,
+        icoClass: "i-red",
+        sign: -1,
       };
 
     case 4:
       return {
         title: "بازگشت وجه",
-        icon: "↩",
-        className: "text-green-700 bg-green-100",
-        amountClass: "text-green-700",
+        icon: RefreshCw,
+        icoClass: "i-green",
+        sign: 1,
       };
 
     case 5:
       return {
         title: "کارمزد پلتفرم",
-        icon: "٪",
-        className: "text-orange-700 bg-orange-100",
-        amountClass: "text-red-700",
+        icon: Percent,
+        icoClass: "i-orange",
+        sign: -1,
       };
 
     case 6:
       return {
         title: "تسویه",
-        icon: "✓",
-        className: "text-blue-700 bg-blue-100",
-        amountClass: "text-blue-700",
+        icon: Landmark,
+        icoClass: "i-blue",
+        sign: 1,
       };
 
     default:
       return {
         title: "تراکنش",
-        icon: "•",
-        className: "text-gray-700 bg-gray-100",
-        amountClass: "text-gray-700",
+        icon: FileText,
+        icoClass: "i-navy",
+        sign: 0,
       };
   }
 }
@@ -127,8 +139,6 @@ function formatDate(value: string) {
 }
 
 export default function CustomerWalletPage() {
-  const navigate = useNavigate();
-
   const [wallet, setWallet] = useState<CustomerWallet | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -174,290 +184,468 @@ export default function CustomerWalletPage() {
   const walletStatus = wallet ? getWalletStatus(wallet.status) : null;
 
   return (
-    <main
-      dir="rtl"
-      className="min-h-screen bg-[#F6F6F9] text-[#2F2F38]"
-      style={{
-        fontFamily: "var(--font-fa)",
-      }}
-    >
-      {/* Header */}
-      <header className="border-b border-[#E9E9EF] bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
-          <div>
-            <p className="text-xs font-bold text-[#C77700]">پنل مشتری</p>
+    <div className="page">
+      {/* سرصفحه */}
 
-            <h1 className="mt-1 text-2xl font-black">کیف پول</h1>
+      <div className="page-head">
+        <div>
+          <h1>کیف پول</h1>
+
+          <p>موجودی و آخرین فعالیت‌های مالی حساب شما در تالار حراج.</p>
+        </div>
+      </div>
+
+      {/* Loading */}
+      {loading && (
+        <div
+          style={{
+            minHeight: 420,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <div style={{ textAlign: "center" }}>
+            <div
+              style={{
+                width: 38,
+                height: 38,
+                margin: "0 auto",
+                borderRadius: "50%",
+                border: "3.5px solid var(--line)",
+                borderTopColor: "var(--orange)",
+                animation: "spin 0.9s linear infinite",
+              }}
+            />
+
+            <p
+              style={{
+                marginTop: 14,
+                fontSize: 12.5,
+                fontWeight: 700,
+                color: "var(--ink2)",
+              }}
+            >
+              در حال دریافت اطلاعات کیف پول...
+            </p>
           </div>
+        </div>
+      )}
+
+      {/* Error */}
+      {!loading && error && (
+        <div
+          className="panel"
+          style={{ padding: "42px 0", textAlign: "center" }}
+        >
+          <div
+            style={{
+              width: 56,
+              height: 56,
+              margin: "0 auto",
+              borderRadius: 16,
+              background: "var(--red-soft)",
+              color: "var(--red)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 24,
+              fontWeight: 900,
+            }}
+          >
+            !
+          </div>
+
+          <h2
+            style={{
+              marginTop: 16,
+              fontSize: 15,
+              fontWeight: 900,
+              color: "var(--red)",
+            }}
+          >
+            دریافت اطلاعات کیف پول ناموفق بود
+          </h2>
+
+          <p style={{ marginTop: 6, fontSize: 12.5, color: "var(--ink2)" }}>
+            {error}
+          </p>
 
           <button
             type="button"
-            onClick={() => navigate("/seller/dashboard")}
-            className="rounded-xl border border-[#E9E9EF] bg-white px-5 py-3 text-sm font-bold transition hover:bg-[#F6F6F9]"
+            onClick={() => window.location.reload()}
+            className="btn btn-primary"
+            style={{ marginTop: 18 }}
           >
-            بازگشت به داشبورد
+            <RefreshCw className="ic" />
+            تلاش مجدد
           </button>
         </div>
-      </header>
+      )}
 
-      <div className="mx-auto max-w-7xl px-5 py-8 lg:px-8">
-        {/* Loading */}
-        {loading && (
-          <div className="flex min-h-[500px] items-center justify-center">
-            <div className="text-center">
-              <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#E9E9EF] border-t-[#EF7D00]" />
+      {/* Content */}
+      {!loading && !error && wallet && (
+        <div
+          style={{ display: "flex", flexDirection: "column", gap: 16 }}
+        >
+          {/* بالای صفحه: موجودی + وضعیت */}
+          <section
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1.4fr 1fr",
+              gap: 16,
+              alignItems: "stretch",
+            }}
+          >
+            {/* موجودی — کارت سرمه‌ای مطابق طرح مصوب */}
+            <div
+              style={{
+                background: "var(--navy)",
+                borderRadius: "var(--r-lg)",
+                padding: "24px 26px",
+                color: "#fff",
+                boxShadow: "0 10px 26px rgba(46,49,89,.28)",
+                display: "flex",
+                flexDirection: "column",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  justifyContent: "space-between",
+                }}
+              >
+                <div>
+                  <p style={{ fontSize: 12, fontWeight: 700, color: "#C9CBE2" }}>
+                    موجودی کیف پول
+                  </p>
 
-              <p className="mt-4 text-sm font-bold text-neutral-500">
-                در حال دریافت اطلاعات کیف پول...
+                  <p
+                    style={{
+                      marginTop: 14,
+                      fontSize: 34,
+                      fontWeight: 900,
+                      letterSpacing: "-0.5px",
+                    }}
+                    className="num"
+                  >
+                    {formatMoney(wallet.balance)}
+                    <span
+                      style={{
+                        fontSize: 13,
+                        fontWeight: 600,
+                        color: "#C9CBE2",
+                        marginInlineStart: 8,
+                      }}
+                    >
+                      تومان
+                    </span>
+                  </p>
+                </div>
+
+                <div
+                  style={{
+                    width: 56,
+                    height: 56,
+                    borderRadius: 16,
+                    background:
+                      "linear-gradient(145deg,var(--orange),var(--orange-deep))",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    boxShadow: "0 6px 16px rgba(255,152,40,.4)",
+                  }}
+                >
+                  <WalletIcon style={{ width: 26, height: 26 }} />
+                </div>
+              </div>
+
+              {/* عملیات */}
+              <div
+                style={{
+                  marginTop: "auto",
+                  paddingTop: 22,
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 10,
+                }}
+              >
+                <button
+                  type="button"
+                  disabled
+                  className="btn btn-primary"
+                  style={{ justifyContent: "center", padding: "11px 0" }}
+                  title="به‌زودی از طریق درگاه پالیز فعال می‌شود"
+                >
+                  <Download className="ic" />
+                  واریز وجه
+                </button>
+
+                <button
+                  type="button"
+                  disabled
+                  className="btn"
+                  style={{
+                    justifyContent: "center",
+                    padding: "11px 0",
+                    background: "rgba(255,255,255,.12)",
+                    border: "1px solid rgba(255,255,255,.22)",
+                    color: "#fff",
+                  }}
+                  title="به‌زودی از طریق درگاه پالیز فعال می‌شود"
+                >
+                  <ArrowUpRight className="ic" />
+                  برداشت وجه
+                </button>
+              </div>
+
+              <p
+                style={{
+                  marginTop: 12,
+                  textAlign: "center",
+                  fontSize: 10.8,
+                  color: "#C9CBE2",
+                }}
+              >
+                واریز و برداشت به‌زودی از طریق درگاه پرداخت پالیز فعال می‌شود.
               </p>
             </div>
-          </div>
-        )}
 
-        {/* Error */}
-        {!loading && error && (
-          <div className="rounded-3xl border border-red-100 bg-red-50 p-8 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-100 text-xl font-black text-red-700">
-              !
-            </div>
-
-            <h2 className="mt-5 font-black text-red-800">
-              دریافت اطلاعات کیف پول ناموفق بود
-            </h2>
-
-            <p className="mt-2 text-sm text-red-700">{error}</p>
-
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="mt-5 rounded-xl bg-red-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-red-700"
-            >
-              تلاش مجدد
-            </button>
-          </div>
-        )}
-
-        {/* Content */}
-        {!loading && !error && wallet && (
-          <div className="space-y-6">
-            {/* Top section */}
-            <section className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-              {/* Balance */}
-              <div className="rounded-3xl bg-[#2F2F38] p-7 text-white shadow-sm sm:p-9">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-sm font-bold text-neutral-400">
-                      موجودی کیف پول
-                    </p>
-
-                    <p className="mt-5 text-4xl font-black tracking-tight sm:text-5xl">
-                      {formatMoney(wallet.balance)}
-                    </p>
-
-                    <p className="mt-3 text-sm text-neutral-400">تومان</p>
-                  </div>
-
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FF9828] text-2xl">
-                    💰
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="mt-8 grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    disabled={wallet.status !== 2}
-                    onClick={() => navigate("/seller/wallet/deposit")}
-                    className="rounded-xl bg-[#FF9828] px-4 py-3 text-sm font-black text-white transition hover:bg-[#EF7D00] disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    واریز وجه
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={wallet.status !== 2}
-                    onClick={() => navigate("/seller/wallet/withdraw")}
-                    className="rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-black text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    برداشت وجه
-                  </button>
-                </div>
-
-                {wallet.status !== 2 && (
-                  <p className="mt-4 text-center text-xs text-neutral-400">
-                    برای انجام عملیات مالی، کیف پول باید فعال باشد.
-                  </p>
-                )}
+            {/* وضعیت */}
+            <div className="card">
+              <div className="card-h">
+                <BadgeCheck className="ic" />
+                وضعیت کیف پول
               </div>
 
-              {/* Status */}
-              <div className="rounded-3xl border border-[#E9E9EF] bg-white p-7 shadow-sm">
-                <p className="text-sm font-bold text-neutral-500">
-                  وضعیت کیف پول
-                </p>
-
-                <div className="mt-6 flex items-center gap-4">
-                  <div
-                    className={`flex h-14 w-14 items-center justify-center rounded-2xl ${walletStatus?.className}`}
+              <div className="card-b">
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 13,
+                  }}
+                >
+                  <span
+                    className={`stat-ico ${
+                      wallet.status === 2
+                        ? "i-green"
+                        : wallet.status === 4
+                          ? "i-red"
+                          : wallet.status === 1
+                            ? "i-amber"
+                            : "i-navy"
+                    }`}
+                    style={{ width: 50, height: 50 }}
                   >
-                    {wallet.status === 1 && "⏳"}
-                    {wallet.status === 2 && "✓"}
-                    {wallet.status === 3 && "−"}
-                    {wallet.status === 4 && "!"}
-                  </div>
+                    {wallet.status === 1 && <Clock className="ic" />}
+                    {wallet.status === 2 && <BadgeCheck className="ic" />}
+                    {wallet.status === 3 && <WalletIcon className="ic" />}
+                    {wallet.status === 4 && <WalletIcon className="ic" />}
+                  </span>
 
-                  <div>
-                    <h2 className="text-xl font-black">
+                  <span>
+                    <span
+                      className={`status-tag ${walletStatus?.tagClass}`}
+                      style={{ fontSize: 12.5 }}
+                    >
+                      <i></i>
                       {walletStatus?.title}
-                    </h2>
+                    </span>
 
-                    <p className="mt-1 text-xs text-neutral-500">
+                    <span
+                      style={{
+                        display: "block",
+                        marginTop: 6,
+                        fontSize: 10.8,
+                        color: "var(--ink3)",
+                      }}
+                    >
                       وضعیت فعلی کیف پول
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-6 rounded-2xl bg-[#FAFAFC] p-4">
-                  <p className="text-sm leading-7 text-neutral-600">
-                    {walletStatus?.description}
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            {/* Transactions */}
-            <section className="overflow-hidden rounded-3xl border border-[#E9E9EF] bg-white shadow-sm">
-              <div className="border-b border-[#F1F1F5] px-6 py-5">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h2 className="text-lg font-black">تراکنش‌های اخیر</h2>
-
-                    <p className="mt-1 text-sm text-neutral-500">
-                      آخرین فعالیت‌های مالی کیف پول
-                    </p>
-                  </div>
-
-                  <span className="rounded-xl bg-[#F6F6F9] px-3 py-2 text-xs font-bold text-neutral-600">
-                    {wallet.transaction?.length ?? 0} تراکنش
+                    </span>
                   </span>
                 </div>
+
+                <div className="card-note">
+                  <WalletIcon className="ic" />
+                  <span>{walletStatus?.description}</span>
+                </div>
               </div>
+            </div>
+          </section>
 
-              {!wallet.transaction || wallet.transaction.length === 0 ? (
-                <div className="flex min-h-[280px] items-center justify-center px-6">
-                  <div className="text-center">
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F6F6F9] text-2xl">
-                      📄
-                    </div>
+          {/* تراکنش‌ها */}
+          <section className="panel">
+            <div className="panel-head">
+              <FileText className="ic" />
+              <h2>تراکنش‌های اخیر</h2>
+              <span style={{ fontSize: 11, color: "var(--ink3)" }}>
+                آخرین فعالیت‌های مالی کیف پول
+              </span>
 
-                    <h3 className="mt-4 font-black">
-                      هنوز تراکنشی ثبت نشده است
-                    </h3>
+              <span
+                className="lg"
+                style={{ marginInlineStart: "auto" }}
+              >
+                {(wallet.transaction?.length ?? 0).toLocaleString("fa-IR")}{" "}
+                تراکنش
+              </span>
+            </div>
 
-                    <p className="mt-2 text-sm text-neutral-500">
-                      تراکنش‌های کیف پول شما در این قسمت نمایش داده خواهند شد.
-                    </p>
+            {!wallet.transaction || wallet.transaction.length === 0 ? (
+              <div
+                style={{
+                  minHeight: 240,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: "0 20px",
+                }}
+              >
+                <div style={{ textAlign: "center" }}>
+                  <div
+                    style={{
+                      width: 54,
+                      height: 54,
+                      margin: "0 auto",
+                      borderRadius: 16,
+                      background: "var(--bg)",
+                      color: "var(--ink3)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <FileText style={{ width: 24, height: 24 }} />
                   </div>
+
+                  <h3
+                    style={{
+                      marginTop: 14,
+                      fontSize: 13.5,
+                      fontWeight: 900,
+                      color: "var(--navy)",
+                    }}
+                  >
+                    هنوز تراکنشی ثبت نشده است
+                  </h3>
+
+                  <p
+                    style={{
+                      marginTop: 5,
+                      fontSize: 12,
+                      color: "var(--ink2)",
+                    }}
+                  >
+                    تراکنش‌های کیف پول شما در این قسمت نمایش داده خواهند شد.
+                  </p>
                 </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[750px]">
-                    <thead>
-                      <tr className="border-b border-[#F1F1F5] bg-[#FAFAFC] text-right">
-                        <th className="px-6 py-4 text-sm font-black">
-                          نوع تراکنش
-                        </th>
+              </div>
+            ) : (
+              <div className="tbl-wrap">
+                <table className="tbl" style={{ minWidth: 780 }}>
+                  <thead>
+                    <tr>
+                      <th>نوع تراکنش</th>
+                      <th>مبلغ</th>
+                      <th>موجودی پس از تراکنش</th>
+                      <th>توضیحات</th>
+                      <th>تاریخ</th>
+                    </tr>
+                  </thead>
 
-                        <th className="px-6 py-4 text-sm font-black">مبلغ</th>
+                  <tbody>
+                    {wallet.transaction.map(
+                      (transaction: WalletTransaction, index) => {
+                        const transactionType = getTransactionType(
+                          transaction.type,
+                        );
 
-                        <th className="px-6 py-4 text-sm font-black">
-                          موجودی پس از تراکنش
-                        </th>
+                        const TypeIcon = transactionType.icon;
 
-                        <th className="px-6 py-4 text-sm font-black">
-                          توضیحات
-                        </th>
+                        return (
+                          <tr
+                            key={`${transaction.transactionDate}-${index}`}
+                          >
+                            {/* نوع */}
+                            <td>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 10,
+                                }}
+                              >
+                                <span
+                                  className={`stat-ico ${transactionType.icoClass}`}
+                                  style={{ width: 36, height: 36 }}
+                                >
+                                  <TypeIcon className="ic-sm" />
+                                </span>
 
-                        <th className="px-6 py-4 text-sm font-black">تاریخ</th>
-                      </tr>
-                    </thead>
+                                <span style={{ fontWeight: 700, fontSize: 12.3 }}>
+                                  {transactionType.title}
+                                </span>
+                              </div>
+                            </td>
 
-                    <tbody>
-                      {wallet.transaction.map(
-                        (transaction: WalletTransaction, index) => {
-                          const transactionType = getTransactionType(
-                            transaction.type,
-                          );
+                            {/* مبلغ */}
+                            <td className="price">
+                              <b
+                                style={{
+                                  color:
+                                    transactionType.sign > 0
+                                      ? "var(--green)"
+                                      : transactionType.sign < 0
+                                        ? "var(--red)"
+                                        : "var(--navy)",
+                                }}
+                              >
+                                {transactionType.sign > 0 ? "+" : ""}
+                                {formatMoney(transaction.amout)}
+                              </b>
+                              <div className="sub">تومان</div>
+                            </td>
 
-                          return (
-                            <tr
-                              key={`${transaction.transactionDate}-${index}`}
-                              className="border-b border-[#F1F1F5] last:border-b-0 transition hover:bg-[#FFF8F0]"
+                            {/* موجودی بعد */}
+                            <td className="price">
+                              <b>{formatMoney(transaction.balanceAfter)}</b>
+                              <div className="sub">تومان</div>
+                            </td>
+
+                            {/* توضیحات */}
+                            <td
+                              style={{
+                                fontSize: 12,
+                                color: "var(--ink2)",
+                                maxWidth: 240,
+                              }}
                             >
-                              {/* Type */}
-                              <td className="px-6 py-5">
-                                <div className="flex items-center gap-3">
-                                  <div
-                                    className={`flex h-10 w-10 items-center justify-center rounded-xl font-black ${transactionType.className}`}
-                                  >
-                                    {transactionType.icon}
-                                  </div>
+                              {transaction.description || "-"}
+                            </td>
 
-                                  <span className="font-bold">
-                                    {transactionType.title}
-                                  </span>
-                                </div>
-                              </td>
-
-                              {/* Amount */}
-                              <td className="px-6 py-5">
-                                <span
-                                  dir="ltr"
-                                  className={`font-black ${transactionType.amountClass}`}
-                                >
-                                  {formatMoney(transaction.amout)}
-                                </span>
-
-                                <span className="mr-1 text-xs text-neutral-400">
-                                  تومان
-                                </span>
-                              </td>
-
-                              {/* Balance after */}
-                              <td className="px-6 py-5">
-                                <span
-                                  dir="ltr"
-                                  className="font-bold text-neutral-700"
-                                >
-                                  {formatMoney(transaction.balanceAfter)}
-                                </span>
-
-                                <span className="mr-1 text-xs text-neutral-400">
-                                  تومان
-                                </span>
-                              </td>
-
-                              {/* Description */}
-                              <td className="max-w-[250px] px-6 py-5 text-sm text-neutral-600">
-                                {transaction.description || "-"}
-                              </td>
-
-                              {/* Date */}
-                              <td className="whitespace-nowrap px-6 py-5 text-sm text-neutral-500">
-                                {formatDate(transaction.transactionDate)}
-                              </td>
-                            </tr>
-                          );
-                        },
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          </div>
-        )}
-      </div>
-    </main>
+                            {/* تاریخ */}
+                            <td
+                              style={{
+                                fontSize: 11.5,
+                                color: "var(--ink3)",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              {formatDate(transaction.transactionDate)}
+                            </td>
+                          </tr>
+                        );
+                      },
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+    </div>
   );
 }

@@ -11,6 +11,7 @@ import {
   Scale,
   Coins,
   Trash2,
+  RefreshCw,
 } from "lucide-react";
 
 import {
@@ -259,36 +260,26 @@ export default function BrokerRequests() {
   };
 
   return (
-    <div className="mx-auto max-w-[1450px] px-5 pb-10 pt-8 lg:px-10">
+    <div className="page">
       {/* =====================================================
           HEADER
       ===================================================== */}
 
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="page-head">
         <div>
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FF9828] text-white">
-              <ClipboardList className="h-6 w-6" />
-            </div>
+          <h1>درخواست‌های عرضه</h1>
 
-            <div>
-              <h1 className="text-2xl font-black sm:text-3xl">
-                درخواست‌های عرضه
-              </h1>
+          <p>درخواست‌های ارسال‌شده برای بررسی کارگزار</p>
 
-              <p className="mt-1 text-sm text-neutral-500">
-                درخواست‌های ارسال‌شده برای بررسی کارگزار
-              </p>
-            </div>
+          <div className="mech-chips">
+            <span className="mech-chip">
+              <ClipboardList className="ic" />
+              درخواست‌های در انتظار بررسی:{" "}
+              <b className="num">
+                {loading ? "…" : requests.length.toLocaleString("fa-IR")}
+              </b>
+            </span>
           </div>
-        </div>
-
-        <div className="rounded-2xl border border-[#E9E9EF] bg-white px-5 py-3 shadow-sm">
-          <p className="text-xs font-bold text-neutral-400">
-            درخواست‌های در انتظار بررسی
-          </p>
-
-          <p className="mt-1 text-xl font-black">{requests.length}</p>
         </div>
       </div>
 
@@ -297,8 +288,9 @@ export default function BrokerRequests() {
       ===================================================== */}
 
       {successMessage && (
-        <div className="mt-6 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 text-sm font-bold text-green-700">
-          {successMessage}
+        <div className="auth-ok" style={{ marginBottom: 16 }}>
+          <Check className="ic" />
+          <span>{successMessage}</span>
         </div>
       )}
 
@@ -307,14 +299,19 @@ export default function BrokerRequests() {
       ===================================================== */}
 
       {error && (
-        <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4">
-          <p className="text-sm font-bold text-red-700">{error}</p>
+        <div
+          className="auth-error"
+          style={{ marginBottom: 16, alignItems: "center" }}
+        >
+          <span style={{ flex: 1 }}>{error}</span>
 
           <button
             type="button"
             onClick={loadRequests}
-            className="mt-3 rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-700"
+            className="btn btn-primary"
+            style={{ padding: "7px 13px" }}
           >
+            <RefreshCw className="ic" />
             تلاش مجدد
           </button>
         </div>
@@ -324,16 +321,33 @@ export default function BrokerRequests() {
           LOADING
       ===================================================== */}
 
-      {loading && (
-        <div className="mt-8 flex min-h-[350px] items-center justify-center rounded-3xl border border-[#E9E9EF] bg-white shadow-sm">
-          <div className="text-center">
-            <Loader2 className="mx-auto h-10 w-10 animate-spin text-[#EF7D00]" />
+      {loading && !error && (
+        <section className="panel">
+          <div style={{ padding: "46px 0", textAlign: "center" }}>
+            <div
+              style={{
+                width: 38,
+                height: 38,
+                margin: "0 auto",
+                borderRadius: "50%",
+                border: "3.5px solid var(--line)",
+                borderTopColor: "var(--orange)",
+                animation: "spin 0.9s linear infinite",
+              }}
+            />
 
-            <p className="mt-4 text-sm font-bold text-neutral-500">
-              در حال دریافت درخواست‌ها...
+            <p
+              style={{
+                marginTop: 14,
+                fontSize: 12.5,
+                fontWeight: 700,
+                color: "var(--ink2)",
+              }}
+            >
+              در حال دریافت اطلاعات...
             </p>
           </div>
-        </div>
+        </section>
       )}
 
       {/* =====================================================
@@ -341,17 +355,40 @@ export default function BrokerRequests() {
       ===================================================== */}
 
       {!loading && !error && requests.length === 0 && (
-        <div className="mt-8 rounded-3xl border border-[#E9E9EF] bg-white px-6 py-20 text-center shadow-sm">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F6F6F9]">
-            <ClipboardList className="h-8 w-8 text-neutral-300" />
+        <section className="panel">
+          <div style={{ padding: "46px 0", textAlign: "center" }}>
+            <div
+              style={{
+                width: 62,
+                height: 62,
+                margin: "0 auto",
+                borderRadius: 18,
+                background: "var(--navy-soft)",
+                color: "var(--navy)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <ClipboardList style={{ width: 28, height: 28 }} />
+            </div>
+
+            <h3
+              style={{
+                marginTop: 16,
+                fontSize: 14.5,
+                fontWeight: 900,
+                color: "var(--navy)",
+              }}
+            >
+              درخواست جدیدی وجود ندارد
+            </h3>
+
+            <p style={{ marginTop: 6, fontSize: 12.3, color: "var(--ink2)" }}>
+              در حال حاضر هیچ عرضه‌ای برای بررسی شما ارسال نشده است.
+            </p>
           </div>
-
-          <h2 className="mt-5 text-lg font-black">درخواست جدیدی وجود ندارد</h2>
-
-          <p className="mt-2 text-sm text-neutral-500">
-            در حال حاضر هیچ عرضه‌ای برای بررسی شما ارسال نشده است.
-          </p>
-        </div>
+        </section>
       )}
 
       {/* =====================================================
@@ -359,7 +396,9 @@ export default function BrokerRequests() {
       ===================================================== */}
 
       {!loading && !error && requests.length > 0 && (
-        <div className="mt-8 grid gap-5">
+        <div
+          style={{ display: "flex", flexDirection: "column", gap: 16 }}
+        >
           {requests.map((request) => (
             <RequestCard
               key={request.offeringId}
@@ -422,54 +461,57 @@ function RequestCard({
   onDelete: () => void;
 }) {
   return (
-    <section className="overflow-hidden rounded-3xl border border-[#E9E9EF] bg-white shadow-sm">
+    <section className="panel">
       {/* HEADER */}
 
-      <div className="flex flex-col gap-4 border-b border-[#F1F1F5] px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#2F2F38] text-[#FF9828]">
-            <Package className="h-6 w-6" />
-          </div>
+      <div className="panel-head">
+        <Package className="ic" />
 
-          <div>
-            <h2 className="text-lg font-black">
-              {request.productName || "محصول نامشخص"}
-            </h2>
+        <h2>{request.productName || "محصول نامشخص"}</h2>
 
-            <p dir="ltr" className="mt-1 text-left text-xs text-neutral-400">
-              شناسه عرضه: #{formatId(request.offeringId)}
-            </p>
-          </div>
-        </div>
+        <span style={{ fontSize: 11, color: "var(--ink3)" }}>
+          شناسه عرضه: <span dir="ltr">#{formatId(request.offeringId)}</span>
+        </span>
 
-        <span className="w-fit rounded-full bg-yellow-100 px-4 py-2 text-xs font-black text-yellow-800">
+        <span
+          className="status-tag st-fill"
+          style={{ marginInlineStart: "auto" }}
+        >
+          <i></i>
           در انتظار بررسی
         </span>
       </div>
 
       {/* INFORMATION */}
 
-      <div className="grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div
+        style={{
+          padding: 16,
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+          gap: 12,
+        }}
+      >
         <InfoBox
-          icon={<Package className="h-4 w-4" />}
+          icon={<Package className="ic-sm" />}
           label="محصول"
           value={request.productName || "-"}
         />
 
         <InfoBox
-          icon={<Scale className="h-4 w-4" />}
+          icon={<Scale className="ic-sm" />}
           label="مقدار"
           value={formatWeight(request.totalWeight, request.unitOfMeasure)}
         />
 
         <InfoBox
-          icon={<Coins className="h-4 w-4" />}
+          icon={<Coins className="ic-sm" />}
           label="قیمت پایه"
           value={`${formatPrice(request.basePrice)} تومان`}
         />
 
         <InfoBox
-          icon={<User className="h-4 w-4" />}
+          icon={<User className="ic-sm" />}
           label="شناسه تأمین‌کننده"
           value={`#${formatId(request.supplierId)}`}
         />
@@ -477,63 +519,113 @@ function RequestCard({
 
       {/* IDS */}
 
-      <div className="grid gap-4 px-6 pb-5 sm:grid-cols-2">
-        <div className="rounded-2xl bg-[#FAFAFC] px-4 py-3">
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-xs font-bold text-neutral-400">
-              شناسه محصول
-            </span>
+      <div
+        style={{
+          padding: "0 16px 16px",
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+          gap: 12,
+        }}
+      >
+        <div
+          style={{
+            background: "var(--bg)",
+            borderRadius: "var(--r-md)",
+            padding: "11px 15px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 14,
+          }}
+        >
+          <span
+            style={{ fontSize: 11.5, fontWeight: 700, color: "var(--ink3)" }}
+          >
+            شناسه محصول
+          </span>
 
-            <span
-              dir="ltr"
-              className="max-w-[70%] break-all text-left text-sm font-black text-neutral-700"
-            >
-              #{formatId(request.productId)}
-            </span>
-          </div>
+          <b
+            dir="ltr"
+            className="num"
+            style={{
+              color: "var(--navy)",
+              fontWeight: 800,
+              fontSize: 12.5,
+              wordBreak: "break-all",
+              textAlign: "left",
+            }}
+          >
+            #{formatId(request.productId)}
+          </b>
         </div>
 
-        <div className="rounded-2xl bg-[#FAFAFC] px-4 py-3">
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-xs font-bold text-neutral-400">
-              شناسه عرضه
-            </span>
+        <div
+          style={{
+            background: "var(--bg)",
+            borderRadius: "var(--r-md)",
+            padding: "11px 15px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 14,
+          }}
+        >
+          <span
+            style={{ fontSize: 11.5, fontWeight: 700, color: "var(--ink3)" }}
+          >
+            شناسه عرضه
+          </span>
 
-            <span
-              dir="ltr"
-              className="max-w-[70%] break-all text-left text-sm font-black text-neutral-700"
-            >
-              #{formatId(request.offeringId)}
-            </span>
-          </div>
+          <b
+            dir="ltr"
+            className="num"
+            style={{
+              color: "var(--navy)",
+              fontWeight: 800,
+              fontSize: 12.5,
+              wordBreak: "break-all",
+              textAlign: "left",
+            }}
+          >
+            #{formatId(request.offeringId)}
+          </b>
         </div>
       </div>
 
       {/* ACTIONS */}
 
-      {/* Actions */}
-      <div className="border-t border-[#F1F1F5] bg-[#FAFAFC] p-5">
-        <div className="flex flex-col gap-3 sm:flex-row-reverse sm:justify-start">
-          {/* تأیید درخواست */}
-          <button
-            type="button"
-            onClick={onApprove}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF9828] px-6 py-3 text-sm font-black text-white transition hover:bg-[#EF7D00]"
-          >
-            <Check className="h-4 w-4" />
-            تأیید درخواست
-          </button>
+      <div
+        style={{
+          borderTop: "1px solid var(--line-2)",
+          background: "var(--bg)",
+          padding: 16,
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
+          flexWrap: "wrap",
+        }}
+      >
+        {/* تأیید درخواست */}
 
-          {/* درخواست اصلاح */}
-          <button
-            type="button"
-            onClick={onModification}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-5 py-3 text-sm font-black text-orange-700 transition hover:bg-orange-100"
-          >
-            <Edit3 className="h-4 w-4" />
-            درخواست اصلاح
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onApprove}
+          className="btn btn-primary"
+        >
+          <Check className="ic" />
+          تأیید درخواست
+        </button>
+
+        {/* درخواست اصلاح */}
+
+        <button
+          type="button"
+          onClick={onModification}
+          className="btn btn-ghost"
+        >
+          <Edit3 className="ic" />
+          درخواست اصلاح
+        </button>
       </div>
     </section>
   );
@@ -553,14 +645,37 @@ function InfoBox({
   value: string;
 }) {
   return (
-    <div className="rounded-2xl bg-[#FAFAFC] p-4">
-      <div className="flex items-center gap-2 text-neutral-400">
+    <div
+      style={{
+        background: "var(--bg)",
+        borderRadius: "var(--r-md)",
+        padding: "13px 15px",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 7,
+          color: "var(--ink3)",
+          fontSize: 11.5,
+          fontWeight: 700,
+        }}
+      >
         {icon}
 
-        <span className="text-xs font-bold">{label}</span>
+        <span>{label}</span>
       </div>
 
-      <p className="mt-3 break-all text-sm font-black text-neutral-800">
+      <p
+        style={{
+          marginTop: 7,
+          fontSize: 13,
+          fontWeight: 800,
+          color: "var(--ink)",
+          wordBreak: "break-all",
+        }}
+      >
         {value}
       </p>
     </div>
@@ -608,100 +723,115 @@ function ActionModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-5 backdrop-blur-sm"
+      className="modal-back open"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !loading) {
           onClose();
         }
       }}
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl">
+      <div className="modal">
         {/* HEADER */}
 
-        <div className="border-b border-[#F1F1F5] p-6">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 className="text-xl font-black">
-                {isApprove && "تأیید درخواست عرضه"}
+        <div className="m-head">
+          <span className="m-ico">
+            {isApprove && <Check className="ic" />}
 
-                {isReject && "رد درخواست عرضه"}
+            {isReject && <X className="ic" />}
 
-                {isModification && "اصلاح عرضه"}
+            {isModification && <Edit3 className="ic" />}
 
-                {isDelete && "حذف عرضه"}
-              </h2>
+            {isDelete && <Trash2 className="ic" />}
+          </span>
 
-              <p className="mt-2 text-sm text-neutral-500">
-                {request.productName} — عرضه #
-                <span dir="ltr">{request.offeringId}</span>
-              </p>
-            </div>
+          <span>
+            <b>
+              {isApprove && "تأیید درخواست عرضه"}
 
-            <button
-              type="button"
-              disabled={loading}
-              onClick={onClose}
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F6F6F9] text-neutral-500 transition hover:bg-neutral-200 disabled:opacity-50"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
+              {isReject && "رد درخواست عرضه"}
+
+              {isModification && "اصلاح عرضه"}
+
+              {isDelete && "حذف عرضه"}
+            </b>
+
+            <small>
+              {request.productName} — عرضه #
+              <span dir="ltr">{request.offeringId}</span>
+            </small>
+          </span>
+
+          <button
+            type="button"
+            disabled={loading}
+            onClick={onClose}
+            className="m-close"
+          >
+            <X className="ic" />
+          </button>
         </div>
 
         {/* CONTENT */}
 
-        <div className="p-6">
+        <div className="m-body">
           {/* SUMMARY */}
 
-          <div className="rounded-2xl bg-[#FAFAFC] p-4">
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-sm font-bold text-neutral-500">
-                قیمت پایه
-              </span>
+          <div className="m-sum">
+            <div className="kv">
+              <span>قیمت پایه</span>
 
-              <span className="text-sm font-black">
-                {formatPrice(request.basePrice)} تومان
-              </span>
+              <b>{formatPrice(request.basePrice)} تومان</b>
             </div>
 
-            <div className="mt-3 flex items-center justify-between gap-4">
-              <span className="text-sm font-bold text-neutral-500">مقدار</span>
+            <div className="kv">
+              <span>مقدار</span>
 
-              <span dir="ltr" className="text-left text-sm font-black">
+              <b>
                 {request.totalWeight} {request.unitOfMeasure}
-              </span>
+              </b>
             </div>
           </div>
 
           {/* APPROVE */}
 
           {isApprove && (
-            <div className="mt-5 rounded-2xl border border-green-200 bg-green-50 p-4">
-              <p className="text-sm leading-7 text-green-800">
+            <div className="auth-ok" style={{ marginBottom: 14 }}>
+              <Check className="ic" />
+
+              <span>
                 با تأیید این درخواست، عرضه برای ادامه فرآیند تأیید خواهد شد.
-              </p>
+              </span>
             </div>
           )}
 
           {/* REJECT */}
 
           {isReject && (
-            <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4">
-              <p className="text-sm leading-7 text-red-800">
+            <div className="auth-error" style={{ marginBottom: 14 }}>
+              <X className="ic" />
+
+              <span>
                 آیا مطمئن هستید که می‌خواهید این درخواست عرضه را رد کنید؟
-              </p>
+              </span>
             </div>
           )}
 
           {/* MODIFICATION */}
 
           {isModification && (
-            <div className="mt-5">
-              <label className="block text-sm font-black text-neutral-700">
+            <div>
+              <label
+                style={{
+                  display: "block",
+                  fontSize: 12.5,
+                  fontWeight: 800,
+                  color: "var(--ink)",
+                }}
+              >
                 توضیحات اصلاح مورد نیاز
               </label>
 
-              <p className="mt-1 text-xs text-neutral-400">
+              <p style={{ marginTop: 4, fontSize: 11.3, color: "var(--ink3)" }}>
                 دقیقاً توضیح دهید چه بخشی از عرضه باید اصلاح شود.
               </p>
 
@@ -712,15 +842,35 @@ function ActionModal({
                 rows={6}
                 maxLength={1000}
                 placeholder="توضیحات اصلاح..."
-                className="mt-4 w-full resize-none rounded-2xl border border-[#E9E9EF] bg-[#FAFAFC] px-4 py-3 text-sm leading-7 outline-none transition placeholder:text-neutral-400 focus:border-[#FF9828] focus:ring-2 focus:ring-[#FF9828]/20 disabled:opacity-60"
+                style={{
+                  marginTop: 12,
+                  width: "100%",
+                  resize: "none",
+                  border: "1.5px solid var(--line)",
+                  borderRadius: "var(--r-md)",
+                  background: "var(--bg)",
+                  padding: "11px 14px",
+                  fontSize: 13,
+                  lineHeight: 1.9,
+                  fontFamily: "inherit",
+                  color: "var(--ink)",
+                  outline: "none",
+                  opacity: loading ? 0.6 : 1,
+                }}
               />
 
-              <div className="mt-2 flex justify-between">
-                <span className="text-xs text-neutral-400">
-                  توضیحات اصلاح عرضه
-                </span>
+              <div
+                style={{
+                  marginTop: 8,
+                  display: "flex",
+                  justifyContent: "space-between",
+                  fontSize: 11,
+                  color: "var(--ink3)",
+                }}
+              >
+                <span>توضیحات اصلاح عرضه</span>
 
-                <span className="text-xs text-neutral-400">
+                <span className="num" dir="ltr">
                   {modificationMessage.length}/1000
                 </span>
               </div>
@@ -730,35 +880,35 @@ function ActionModal({
           {/* DELETE */}
 
           {isDelete && (
-            <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4">
-              <p className="text-sm leading-7 text-red-800">
-                آیا مطمئن هستید که می‌خواهید این عرضه را حذف کنید؟
-              </p>
+            <div className="auth-error" style={{ marginBottom: 14 }}>
+              <Trash2 className="ic" />
 
-              <p className="mt-2 text-xs text-red-600">
+              <span>
+                آیا مطمئن هستید که می‌خواهید این عرضه را حذف کنید؟
+                <br />
                 عملیات حذف عرضه بعد از پیاده‌سازی endpoint مربوطه در بک‌اند فعال
                 خواهد شد.
-              </p>
+              </span>
             </div>
           )}
 
           {/* ERROR */}
 
           {actionError && (
-            <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm leading-7 text-red-700">
-              {actionError}
+            <div className="auth-error">
+              <span>{actionError}</span>
             </div>
           )}
         </div>
 
         {/* FOOTER */}
 
-        <div className="flex flex-col-reverse gap-3 border-t border-[#F1F1F5] bg-[#FAFAFC] p-5 sm:flex-row sm:justify-end">
+        <div className="m-foot">
           <button
             type="button"
             disabled={loading}
             onClick={onClose}
-            className="rounded-xl border border-[#E9E9EF] bg-white px-5 py-3 text-sm font-bold text-neutral-700 transition hover:bg-neutral-100 disabled:opacity-50"
+            className="btn btn-ghost"
           >
             انصراف
           </button>
@@ -770,9 +920,14 @@ function ActionModal({
               type="button"
               disabled={loading}
               onClick={onApprove}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-6 py-3 text-sm font-black text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn btn-primary"
             >
-              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+              {loading && (
+                <Loader2
+                  className="ic"
+                  style={{ animation: "spin 0.9s linear infinite" }}
+                />
+              )}
               تأیید درخواست
             </button>
           )}
@@ -784,7 +939,7 @@ function ActionModal({
               type="button"
               disabled={loading}
               onClick={onReject}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3 text-sm font-black text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn btn-ghost"
             >
               رد درخواست
             </button>
@@ -797,7 +952,7 @@ function ActionModal({
               type="button"
               disabled={loading || !modificationMessage.trim()}
               onClick={onModification}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-500 px-6 py-3 text-sm font-black text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn btn-primary"
             >
               ارسال درخواست اصلاح
             </button>
@@ -810,9 +965,9 @@ function ActionModal({
               type="button"
               disabled={loading}
               onClick={onDelete}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-6 py-3 text-sm font-black text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn btn-ghost"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="ic" />
               حذف عرضه
             </button>
           )}

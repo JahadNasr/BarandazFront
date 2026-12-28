@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import axios from "axios";
 
@@ -7,6 +7,32 @@ import {
   updateOffering,
   type CustomerOfferingDetails,
 } from "../../api/customerOfferingsApi";
+
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  Pencil,
+  TriangleAlert,
+  UserRound,
+} from "lucide-react";
+
+/*
+ * اصلاح عرضه — بازطراحی با کلاس‌های دیزاین‌سیستم «تالار حراج» (talar.css)
+ * منطق بارگذاری، اعتبارسنجی، ارسال اصلاحیه و navigate بدون تغییر حفظ شده است.
+ */
+
+// استایل جعبه‌های فقط-خواندنی (هم‌خانواده .auth-field ولی غیرقابل ویرایش)
+const readOnlyBoxStyle: CSSProperties = {
+  border: "1.5px solid var(--line)",
+  borderRadius: 12,
+  background: "var(--bg)",
+  padding: "13px 15px",
+  fontSize: 13,
+  fontWeight: 600,
+  color: "var(--ink2)",
+};
 
 export default function EditOffering() {
   const navigate = useNavigate();
@@ -215,21 +241,36 @@ export default function EditOffering() {
 
   if (loading) {
     return (
-      <main
-        dir="rtl"
-        className="flex min-h-screen items-center justify-center bg-[#F6F6F9]"
-        style={{
-          fontFamily: "var(--font-fa)",
-        }}
-      >
-        <div className="text-center">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#E9E9EF] border-t-[#EF7D00]" />
+      <div className="page">
+        <div
+          className="card"
+          style={{ padding: "46px 0", textAlign: "center" }}
+        >
+          <div
+            className="spin"
+            style={{
+              width: 34,
+              height: 34,
+              margin: "0 auto",
+              borderRadius: "50%",
+              border: "3.5px solid var(--line)",
+              borderTopColor: "var(--orange)",
+              animation: "spin 0.9s linear infinite",
+            }}
+          />
 
-          <p className="mt-4 text-sm font-bold text-[#6F7180]">
+          <p
+            style={{
+              marginTop: 14,
+              fontSize: 12.5,
+              fontWeight: 700,
+              color: "var(--ink2)",
+            }}
+          >
             در حال دریافت اطلاعات عرضه...
           </p>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -239,35 +280,66 @@ export default function EditOffering() {
 
   if (!offering) {
     return (
-      <main
-        dir="rtl"
-        className="min-h-screen bg-[#F6F6F9] p-6"
-        style={{
-          fontFamily: "var(--font-fa)",
-        }}
-      >
-        <div className="mx-auto max-w-2xl pt-16">
-          <div className="rounded-3xl border border-red-100 bg-white p-8 text-center shadow-sm">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-100 text-xl font-black text-red-700">
-              !
-            </div>
-
-            <h1 className="mt-5 text-xl font-black">
-              دریافت اطلاعات عرضه ناموفق بود
-            </h1>
-
-            <p className="mt-3 text-sm leading-7 text-red-700">{error}</p>
-
-            <button
-              type="button"
-              onClick={() => navigate(-1)}
-              className="mt-6 rounded-xl bg-[#2F2F38] px-6 py-3 text-sm font-bold text-white"
-            >
-              بازگشت
-            </button>
+      <div className="page">
+        <section
+          className="card"
+          style={{
+            maxWidth: 560,
+            margin: "48px auto",
+            padding: "40px 28px",
+            textAlign: "center",
+          }}
+        >
+          <div
+            style={{
+              width: 62,
+              height: 62,
+              margin: "0 auto",
+              borderRadius: 18,
+              background: "var(--red-soft)",
+              color: "var(--red)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 26,
+              fontWeight: 900,
+            }}
+          >
+            !
           </div>
-        </div>
-      </main>
+
+          <h1
+            style={{
+              marginTop: 16,
+              fontSize: 15,
+              fontWeight: 900,
+              color: "var(--navy)",
+            }}
+          >
+            دریافت اطلاعات عرضه ناموفق بود
+          </h1>
+
+          <p
+            style={{
+              marginTop: 8,
+              fontSize: 12.5,
+              color: "var(--ink2)",
+              lineHeight: 2,
+            }}
+          >
+            {error}
+          </p>
+
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="btn btn-ghost"
+            style={{ marginTop: 18 }}
+          >
+            بازگشت
+          </button>
+        </section>
+      </div>
     );
   }
 
@@ -276,255 +348,304 @@ export default function EditOffering() {
   ========================================================= */
 
   return (
-    <main
-      dir="rtl"
-      className="min-h-screen bg-[#F6F6F9] text-[#2F2F38]"
-      style={{
-        fontFamily: "var(--font-fa)",
-      }}
-    >
-      {/* =====================================================
-          Header
-      ===================================================== */}
+    <div className="page">
+      {/* ================= سرصفحه ================= */}
 
-      <header className="border-b border-[#E9E9EF] bg-white">
-        <div className="mx-auto max-w-5xl px-5 py-5 lg:px-8">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="mb-4 text-sm font-bold text-[#6F7180] transition hover:text-[#2F2F38]"
-          >
-            ← بازگشت
-          </button>
+      <div className="page-head">
+        <div>
+          <h1>اصلاح عرضه</h1>
 
-          <p className="text-xs font-bold text-[#C77700]">پنل مشتری</p>
-
-          <h1 className="mt-1 text-2xl font-black">اصلاح عرضه</h1>
-
-          <p className="mt-2 text-sm text-[#6F7180]">
+          <p>
             اطلاعات موردنظر را اصلاح کنید و مجدداً برای بررسی ارسال کنید.
           </p>
-        </div>
-      </header>
 
-      <div className="mx-auto max-w-5xl px-5 py-8 lg:px-8">
-        {/* ===================================================
-            Notice
-        =================================================== */}
-
-        <section className="mb-6 rounded-2xl border border-[#FFD9B0] bg-[#FFF8F0] p-5">
-          <div className="flex items-start gap-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FF9828] font-black">
-              !
-            </div>
-
-            <div>
-              <h2 className="font-black text-[#8A5300]">توجه</h2>
-
-              <p className="mt-2 text-sm leading-7 text-[#8A5300]">
-                فقط قیمت پایه، وزن کل، حداقل مقدار سفارش و زمان تحویل قابل اصلاح
-                هستند. سایر اطلاعات عرضه قابل تغییر نیستند.
-              </p>
-            </div>
+          <div className="mech-chips">
+            <span className="mech-chip">
+              <UserRound className="ic" />
+              پنل مشتری
+            </span>
           </div>
-        </section>
+        </div>
 
-        {/* ===================================================
-            Messages
-        =================================================== */}
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="btn btn-ghost"
+          style={{ marginInlineStart: "auto" }}
+        >
+          <ArrowRight className="ic" />
+          بازگشت
+        </button>
+      </div>
+
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 16,
+          maxWidth: 900,
+        }}
+      >
+        {/* ================= پیام‌ها ================= */}
 
         {error && (
-          <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm font-bold leading-7 text-red-700">
-            {error}
+          <div
+            role="alert"
+            className="auth-error"
+            style={{ background: "var(--red-soft)" }}
+          >
+            <AlertCircle className="ic" />
+            <span>{error}</span>
           </div>
         )}
 
         {success && (
-          <div className="mb-6 rounded-2xl border border-green-200 bg-green-50 p-5 text-sm font-bold leading-7 text-green-700">
-            {success}
+          <div role="status" className="auth-ok">
+            <CheckCircle2 className="ic" />
+            <span>{success}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* =================================================
-              Editable Information
-          ================================================= */}
+        {/* ================= توجه ================= */}
 
-          <section className="rounded-3xl border border-[#E9E9EF] bg-white p-6 shadow-sm">
-            <div className="mb-6">
-              <h2 className="text-lg font-black">اطلاعات قابل اصلاح</h2>
+        <div className="auth-note">
+          <TriangleAlert className="ic" />
+          <span>
+            <b>توجه:</b> فقط قیمت پایه، وزن کل، حداقل مقدار سفارش و زمان تحویل
+            قابل اصلاح هستند. سایر اطلاعات عرضه قابل تغییر نیستند.
+          </span>
+        </div>
 
-              <p className="mt-1 text-sm text-[#6F7180]">
+        <form
+          onSubmit={handleSubmit}
+          style={{ display: "flex", flexDirection: "column", gap: 16 }}
+        >
+          {/* ================================================
+              اطلاعات قابل اصلاح
+          ================================================ */}
+
+          <section className="card">
+            <div className="card-h">
+              <Pencil className="ic" />
+              اطلاعات قابل اصلاح
+            </div>
+
+            <div
+              className="card-b"
+              style={{ display: "flex", flexDirection: "column", gap: 16 }}
+            >
+              <p style={{ margin: 0, fontSize: 11.5, color: "var(--ink3)" }}>
                 فقط اطلاعات این بخش قابل تغییر هستند.
               </p>
-            </div>
 
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-              {/* Price */}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr 1fr",
+                  gap: 12,
+                }}
+              >
+                {/* Price */}
 
-              <div>
-                <label className="mb-2 block text-sm font-bold text-[#2F2F38]">
-                  قیمت پایه
-                </label>
+                <div>
+                  <label className="auth-label">قیمت پایه</label>
 
-                <input
-                  type="number"
-                  name="basePrice"
-                  value={form.basePrice}
-                  onChange={handleChange}
-                  min="0"
-                  required
-                  className="w-full rounded-xl border border-[#D5D6E0] px-4 py-3 outline-none transition focus:border-[#2F2F38] focus:ring-2 focus:ring-[#2F2F38]/10"
-                />
-              </div>
+                  <div className="auth-field">
+                    <input
+                      type="number"
+                      name="basePrice"
+                      value={form.basePrice}
+                      onChange={handleChange}
+                      min="0"
+                      required
+                    />
+                    <span className="suffix">تومان</span>
+                  </div>
+                </div>
 
-              {/* Weight */}
+                {/* Weight */}
 
-              <div>
-                <label className="mb-2 block text-sm font-bold text-[#2F2F38]">
-                  وزن کل
-                </label>
+                <div>
+                  <label className="auth-label">وزن کل</label>
 
-                <input
-                  type="number"
-                  name="totalWeight"
-                  value={form.totalWeight}
-                  onChange={handleChange}
-                  min="0"
-                  required
-                  className="w-full rounded-xl border border-[#D5D6E0] px-4 py-3 outline-none transition focus:border-[#2F2F38] focus:ring-2 focus:ring-[#2F2F38]/10"
-                />
-              </div>
+                  <div className="auth-field">
+                    <input
+                      type="number"
+                      name="totalWeight"
+                      value={form.totalWeight}
+                      onChange={handleChange}
+                      min="0"
+                      required
+                    />
+                  </div>
+                </div>
 
-              {/* Minimum Order */}
+                {/* Minimum Order */}
 
-              <div>
-                <label className="mb-2 block text-sm font-bold text-[#2F2F38]">
-                  حداقل مقدار سفارش
-                </label>
+                <div>
+                  <label className="auth-label">حداقل مقدار سفارش</label>
 
-                <input
-                  type="number"
-                  name="minOrderQuantity"
-                  value={form.minOrderQuantity}
-                  onChange={handleChange}
-                  min="0"
-                  required
-                  className="w-full rounded-xl border border-[#D5D6E0] px-4 py-3 outline-none transition focus:border-[#2F2F38] focus:ring-2 focus:ring-[#2F2F38]/10"
-                />
-              </div>
+                  <div className="auth-field">
+                    <input
+                      type="number"
+                      name="minOrderQuantity"
+                      value={form.minOrderQuantity}
+                      onChange={handleChange}
+                      min="0"
+                      required
+                    />
+                  </div>
+                </div>
 
-              {/* Delivery Time */}
+                {/* Delivery Time */}
 
-              <div className="md:col-span-3">
-                <div className="max-w-md">
-                  <label className="mb-2 block text-sm font-bold text-[#2F2F38]">
-                    زمان تحویل (روز)
-                  </label>
+                <div>
+                  <label className="auth-label">زمان تحویل (روز)</label>
 
-                  <input
-                    type="number"
-                    name="deliveryTimeInDays"
-                    value={form.deliveryTimeInDays}
-                    onChange={handleChange}
-                    min="1"
-                    required
-                    className="w-full rounded-xl border border-[#D5D6E0] px-4 py-3 outline-none transition focus:border-[#2F2F38] focus:ring-2 focus:ring-[#2F2F38]/10"
-                  />
+                  <div className="auth-field">
+                    <input
+                      type="number"
+                      name="deliveryTimeInDays"
+                      value={form.deliveryTimeInDays}
+                      onChange={handleChange}
+                      min="1"
+                      required
+                    />
+                  </div>
                 </div>
               </div>
             </div>
           </section>
 
-          {/* =================================================
+          {/* ================================================
               Read Only Information
-          ================================================= */}
+          ================================================ */}
 
-          <section className="rounded-3xl border border-[#E9E9EF] bg-white p-6 shadow-sm">
-            <div className="mb-6">
-              <h2 className="text-lg font-black">سایر اطلاعات عرضه</h2>
+          <section className="card">
+            <div className="card-h">
+              <Eye className="ic" />
+              سایر اطلاعات عرضه
+            </div>
 
-              <p className="mt-1 text-sm text-[#6F7180]">
+            <div
+              className="card-b"
+              style={{ display: "flex", flexDirection: "column", gap: 16 }}
+            >
+              <p style={{ margin: 0, fontSize: 11.5, color: "var(--ink3)" }}>
                 این اطلاعات در این مرحله قابل تغییر نیستند.
               </p>
-            </div>
 
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              <ReadOnlyField
-                label="نوع محصول"
-                value={offering.productTypeName}
-              />
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 12,
+                }}
+              >
+                <ReadOnlyField
+                  label="نوع محصول"
+                  value={offering.productTypeName}
+                />
 
-              <ReadOnlyField label="شناسه محصول" value={offering.productId} />
+                <ReadOnlyField label="شناسه محصول" value={offering.productId} />
 
-              <ReadOnlyField
-                label="شناسه استاندارد کیفیت"
-                value={String(offering.qualityStandardId)}
-              />
+                <ReadOnlyField
+                  label="شناسه استاندارد کیفیت"
+                  value={String(offering.qualityStandardId)}
+                />
 
-              <ReadOnlyField
-                label="درجه کیفیت"
-                value={offering.qualityGradeName}
-              />
+                <ReadOnlyField
+                  label="درجه کیفیت"
+                  value={offering.qualityGradeName}
+                />
 
-              <ReadOnlyField
-                label="استان تحویل"
-                value={offering.deliveryProvince}
-              />
+                <ReadOnlyField
+                  label="استان تحویل"
+                  value={offering.deliveryProvince}
+                />
 
-              <ReadOnlyField label="شهر تحویل" value={offering.deliveryCity} />
+                <ReadOnlyField label="شهر تحویل" value={offering.deliveryCity} />
 
-              <ReadOnlyField
-                label="نوع بسته‌بندی"
-                value={String(offering.packageTypeId)}
-              />
+                <ReadOnlyField
+                  label="نوع بسته‌بندی"
+                  value={String(offering.packageTypeId)}
+                />
 
-              <ReadOnlyField
-                label="کانال عرضه"
-                value={
-                  offering.channel === 1
-                    ? "عرضه مستقیم"
-                    : String(offering.channel)
-                }
-              />
+                <ReadOnlyField
+                  label="کانال عرضه"
+                  value={
+                    offering.channel === 1
+                      ? "عرضه مستقیم"
+                      : String(offering.channel)
+                  }
+                />
 
-              <div className="md:col-span-2">
-                <label className="mb-2 block text-sm font-bold text-[#2F2F38]">
-                  آدرس محل تحویل
-                </label>
+                <div style={{ gridColumn: "1 / -1" }}>
+                  <label className="auth-label">آدرس محل تحویل</label>
 
-                <div className="min-h-[100px] rounded-xl border border-[#E9E9EF] bg-[#FAFAFC] px-4 py-3 text-sm leading-7 text-[#6F7180]">
-                  {offering.deliveryAddress || "-"}
+                  <div
+                    style={{
+                      ...readOnlyBoxStyle,
+                      minHeight: 84,
+                      lineHeight: 1.9,
+                      whiteSpace: "pre-wrap",
+                    }}
+                  >
+                    {offering.deliveryAddress || "-"}
+                  </div>
                 </div>
               </div>
             </div>
           </section>
 
-          {/* =================================================
+          {/* ================================================
               Buttons
-          ================================================= */}
+          ================================================ */}
 
-          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <button
-              type="button"
-              onClick={() => navigate(-1)}
-              disabled={submitting}
-              className="rounded-xl border border-[#D5D6E0] bg-white px-7 py-3 text-sm font-bold text-[#2F2F38] transition hover:bg-[#F6F6F9] disabled:opacity-50"
+          <section className="card" style={{ position: "sticky", bottom: 16 }}>
+            <div
+              className="card-b"
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+                flexWrap: "wrap",
+              }}
             >
-              انصراف
-            </button>
+              <span style={{ fontSize: 11.5, color: "var(--ink3)" }}>
+                پس از ذخیره، اصلاحات برای بررسی کارگزار ارسال می‌شود.
+              </span>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-xl bg-[#2F2F38] px-8 py-3 text-sm font-bold text-white transition hover:bg-[#2F2F38] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {submitting ? "در حال ذخیره اصلاحات..." : "ذخیره اصلاحات"}
-            </button>
-          </div>
+              <div
+                style={{
+                  marginInlineStart: "auto",
+                  display: "flex",
+                  gap: 10,
+                  flexWrap: "wrap",
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => navigate(-1)}
+                  disabled={submitting}
+                  className="btn btn-ghost"
+                >
+                  انصراف
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="btn btn-primary"
+                >
+                  {submitting ? "در حال ذخیره اصلاحات..." : "ذخیره اصلاحات"}
+                </button>
+              </div>
+            </div>
+          </section>
         </form>
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -540,13 +661,9 @@ interface ReadOnlyFieldProps {
 function ReadOnlyField({ label, value }: ReadOnlyFieldProps) {
   return (
     <div>
-      <label className="mb-2 block text-sm font-bold text-[#2F2F38]">
-        {label}
-      </label>
+      <label className="auth-label">{label}</label>
 
-      <div className="rounded-xl border border-[#E9E9EF] bg-[#FAFAFC] px-4 py-3 text-sm text-[#6F7180]">
-        {value || "-"}
-      </div>
+      <div style={readOnlyBoxStyle}>{value || "-"}</div>
     </div>
   );
 }

@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import {
-  User,
-  BriefcaseBusiness,
-  Flame,
-  CircleDollarSign,
-  LockKeyhole,
-  Wallet,
   ArrowRight,
+  BriefcaseBusiness,
+  CircleDollarSign,
+  Flame,
+  LockKeyhole,
+  RefreshCw,
   ShieldCheck,
+  User,
+  Wallet,
 } from "lucide-react";
 
 import { getBrokerProfile } from "../../api/brokerApi";
@@ -63,55 +64,92 @@ export default function BrokerProfilePage() {
 
   if (loading) {
     return (
-      <main
-        dir="rtl"
-        className="min-h-screen bg-[#F6F6F9] px-5 py-10"
-        style={{
-          fontFamily: "var(--font-fa)",
-        }}
-      >
-        <div className="mx-auto max-w-[1100px]">
-          <div className="mb-6 h-8 w-48 animate-pulse rounded-lg bg-neutral-200" />
+      <div className="page">
+        <div
+          style={{
+            minHeight: 420,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <div style={{ textAlign: "center" }}>
+            <div
+              style={{
+                width: 38,
+                height: 38,
+                margin: "0 auto",
+                borderRadius: "50%",
+                border: "3.5px solid var(--line)",
+                borderTopColor: "var(--orange)",
+                animation: "spin 0.9s linear infinite",
+              }}
+            />
 
-          <div className="rounded-3xl border border-[#E9E9EF] bg-white p-8 shadow-sm">
-            <div className="flex flex-col items-center gap-5 sm:flex-row sm:text-right">
-              <div className="h-24 w-24 animate-pulse rounded-3xl bg-neutral-200" />
-
-              <div className="flex-1">
-                <div className="h-7 w-48 animate-pulse rounded-lg bg-neutral-200" />
-                <div className="mt-3 h-4 w-32 animate-pulse rounded-lg bg-neutral-100" />
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-6 grid gap-5 md:grid-cols-3">
-            {[1, 2, 3].map((item) => (
-              <div
-                key={item}
-                className="h-40 animate-pulse rounded-2xl bg-neutral-200"
-              />
-            ))}
+            <p
+              style={{
+                marginTop: 14,
+                fontSize: 12.5,
+                fontWeight: 700,
+                color: "var(--ink2)",
+              }}
+            >
+              در حال دریافت اطلاعات...
+            </p>
           </div>
         </div>
-      </main>
+      </div>
     );
   }
 
   if (error || !profile) {
     return (
-      <main
-        dir="rtl"
-        className="min-h-screen bg-[#F6F6F9] px-5 py-10"
-        style={{
-          fontFamily: "var(--font-fa)",
-        }}
-      >
-        <div className="mx-auto max-w-[1100px]">
-          <div className="rounded-2xl border border-red-200 bg-red-50 px-6 py-5 text-sm font-bold text-red-700">
-            {error || "اطلاعات پروفایل پیدا نشد."}
+      <div className="page">
+        <div className="panel" style={{ padding: "42px 0", textAlign: "center" }}>
+          <div
+            style={{
+              width: 56,
+              height: 56,
+              margin: "0 auto",
+              borderRadius: 16,
+              background: "var(--red-soft)",
+              color: "var(--red)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 24,
+              fontWeight: 900,
+            }}
+          >
+            !
           </div>
+
+          <h2
+            style={{
+              marginTop: 16,
+              fontSize: 15,
+              fontWeight: 900,
+              color: "var(--red)",
+            }}
+          >
+            دریافت اطلاعات پروفایل ناموفق بود
+          </h2>
+
+          <p style={{ marginTop: 6, fontSize: 12.5, color: "var(--ink2)" }}>
+            {error || "اطلاعات پروفایل پیدا نشد."}
+          </p>
+
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="btn btn-primary"
+            style={{ marginTop: 18 }}
+          >
+            <RefreshCw className="ic" />
+            تلاش مجدد
+          </button>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -120,237 +158,261 @@ export default function BrokerProfilePage() {
   const availableCredit = profile.totalCredit - profile.lockedCredit;
 
   return (
-    <main
-      dir="rtl"
-      className="min-h-screen bg-[#F6F6F9] text-[#2F2F38]"
-      style={{
-        fontFamily: "var(--font-fa)",
-      }}
-    >
-      <div className="mx-auto max-w-[1100px] px-5 pb-12 pt-8 lg:px-8">
-        {/* ================= HEADER ================= */}
+    <div className="page">
+      {/* ================= سرصفحه ================= */}
 
-        <div className="mb-8">
-          <div className="mb-3 flex items-center gap-2 text-sm text-neutral-400">
-            <span>داشبورد</span>
+      <div className="crumbs">
+        <span>داشبورد</span>
 
-            <ArrowRight className="h-4 w-4" />
+        <ArrowRight className="ic-sm" />
 
-            <span className="font-bold text-neutral-700">پروفایل</span>
-          </div>
+        <b style={{ color: "var(--ink)" }}>پروفایل</b>
+      </div>
 
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-black sm:text-3xl">
-                پروفایل کارگزار
-              </h1>
+      <div className="page-head">
+        <div>
+          <h1>پروفایل کارگزار</h1>
 
-              <p className="mt-2 text-sm text-neutral-500">
-                اطلاعات حساب و وضعیت اعتبار شما
+          <p>اطلاعات حساب و وضعیت اعتبار شما</p>
+        </div>
+      </div>
+
+      {/* ================= اطلاعات کارگزار ================= */}
+
+      <section className="panel" style={{ marginBottom: 18 }}>
+        <div className="panel-head">
+          <User className="ic" />
+
+          <h2>اطلاعات کارگزار</h2>
+
+          <span style={{ fontSize: 11, color: "var(--ink3)" }}>
+            اطلاعات ثبت‌شده در حساب کارگزاری
+          </span>
+        </div>
+
+        <div className="card-b">
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 18,
+              flexWrap: "wrap",
+            }}
+          >
+            {/* آواتار */}
+
+            <div
+              style={{
+                width: 84,
+                height: 84,
+                borderRadius: 22,
+                background: "var(--navy)",
+                color: "#fff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxShadow: "0 6px 16px rgba(46,49,89,.25)",
+                flex: "none",
+              }}
+            >
+              <User style={{ width: 38, height: 38 }} />
+            </div>
+
+            {/* نام و نقش */}
+
+            <div style={{ flex: 1, minWidth: 220 }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 10,
+                  flexWrap: "wrap",
+                }}
+              >
+                <h3
+                  style={{
+                    margin: 0,
+                    fontSize: 20,
+                    fontWeight: 900,
+                    color: "var(--navy)",
+                  }}
+                >
+                  {fullName}
+                </h3>
+
+                <span className="status-tag st-open">
+                  <i></i>
+                  <ShieldCheck className="ic-sm" />
+                  کارگزار
+                </span>
+              </div>
+
+              <p
+                style={{
+                  marginTop: 6,
+                  fontSize: 12.3,
+                  color: "var(--ink2)",
+                }}
+              >
+                حساب کارگزاری تالار حراج
               </p>
             </div>
 
-            <div className="hidden h-14 w-14 items-center justify-center rounded-2xl bg-[#FF9828] sm:flex">
-              <User className="h-7 w-7 text-black" />
+            {/* عرضه‌های فعال */}
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 13,
+                background: "var(--bg)",
+                borderRadius: "var(--r-md)",
+                padding: "14px 18px",
+                flex: "none",
+              }}
+            >
+              <span className="stat-ico i-blue">
+                <Flame className="ic" />
+              </span>
+
+              <span>
+                <span className="stat-val">
+                  {formatNumber(profile.countOfActiveOfferings)}
+                </span>
+
+                <span className="stat-note" style={{ display: "block" }}>
+                  عرضه فعال
+                </span>
+              </span>
+            </div>
+          </div>
+
+          {/* نام و نام خانوادگی */}
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+              gap: "0 28px",
+              marginTop: 16,
+            }}
+          >
+            <div className="kv">
+              <span>نام</span>
+
+              <b>{profile.name}</b>
+            </div>
+
+            <div className="kv">
+              <span>نام خانوادگی</span>
+
+              <b>{profile.lastName}</b>
             </div>
           </div>
         </div>
+      </section>
 
-        {/* ================= PERSONAL INFO ================= */}
+      {/* ================= وضعیت اعتبار ================= */}
 
-        <section className="overflow-hidden rounded-3xl border border-[#E9E9EF] bg-white shadow-sm">
-          <div className="border-b border-[#F1F1F5] px-6 py-5">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-neutral-100">
-                <User className="h-5 w-5 text-neutral-700" />
-              </div>
+      <section className="panel" style={{ marginBottom: 18 }}>
+        <div className="panel-head">
+          <Wallet className="ic" />
 
-              <div>
-                <h2 className="font-black">اطلاعات کارگزار</h2>
+          <h2>وضعیت اعتبار</h2>
 
-                <p className="mt-1 text-xs text-neutral-400">
-                  اطلاعات ثبت‌شده در حساب کارگزاری
-                </p>
-              </div>
-            </div>
-          </div>
+          <span style={{ fontSize: 11, color: "var(--ink3)" }}>
+            وضعیت فعلی اعتبار حساب کارگزاری
+          </span>
+        </div>
 
-          <div className="p-6 sm:p-8">
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-              {/* Avatar */}
+        <div style={{ padding: 16 }}>
+          <section
+            className="stats"
+            style={{
+              marginBottom: 0,
+              gridTemplateColumns: "repeat(3, 1fr)",
+            }}
+          >
+            {/* کل اعتبار */}
 
-              <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl bg-[#2E3159] text-white shadow-sm">
-                <User className="h-11 w-11" />
-              </div>
+            <div className="stat">
+              <span className="stat-ico i-navy">
+                <CircleDollarSign className="ic" />
+              </span>
 
-              {/* Name */}
+              <span>
+                <span className="stat-lbl">کل اعتبار</span>
 
-              <div className="flex-1">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-                  <h3 className="text-2xl font-black">{fullName}</h3>
-
-                  <span className="flex w-fit items-center gap-1.5 rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-700">
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    کارگزار
-                  </span>
-                </div>
-
-                <p className="mt-2 text-sm text-neutral-500">
-                  حساب کارگزاری تالار حراج
-                </p>
-              </div>
-
-              {/* Active offerings */}
-
-              <div className="rounded-2xl bg-blue-50 px-6 py-5 text-center">
-                <Flame className="mx-auto h-6 w-6 text-blue-600" />
-
-                <p className="mt-2 text-2xl font-black text-blue-700">
-                  {formatNumber(profile.countOfActiveOfferings)}
-                </p>
-
-                <p className="mt-1 text-xs font-bold text-blue-600">
-                  عرضه فعال
-                </p>
-              </div>
-            </div>
-
-            {/* Name fields */}
-
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-[#F1F1F5] bg-[#FAFAFC] p-5">
-                <p className="text-xs font-bold text-neutral-400">نام</p>
-
-                <p className="mt-2 text-sm font-black">{profile.name}</p>
-              </div>
-
-              <div className="rounded-2xl border border-[#F1F1F5] bg-[#FAFAFC] p-5">
-                <p className="text-xs font-bold text-neutral-400">
-                  نام خانوادگی
-                </p>
-
-                <p className="mt-2 text-sm font-black">{profile.lastName}</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ================= CREDIT ================= */}
-
-        <section className="mt-6">
-          <div className="mb-4 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-yellow-100">
-              <Wallet className="h-5 w-5 text-yellow-700" />
-            </div>
-
-            <div>
-              <h2 className="font-black">وضعیت اعتبار</h2>
-
-              <p className="mt-1 text-xs text-neutral-400">
-                وضعیت فعلی اعتبار حساب کارگزاری
-              </p>
-            </div>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-3">
-            {/* Total */}
-
-            <div className="rounded-2xl border border-yellow-100 bg-gradient-to-br from-yellow-50 to-white p-6 shadow-sm">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-sm font-bold text-neutral-700">
-                    کل اعتبار
-                  </p>
-
-                  <p className="mt-5 text-3xl font-black tracking-tight">
-                    {formatNumber(profile.totalCredit)}
-                  </p>
-
-                  <p className="mt-2 text-xs text-neutral-500">تومان</p>
-                </div>
-
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-yellow-100">
-                  <CircleDollarSign className="h-6 w-6 text-yellow-600" />
-                </div>
-              </div>
-            </div>
-
-            {/* Locked */}
-
-            <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-6 shadow-sm">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-sm font-bold text-neutral-700">
-                    اعتبار قفل شده
-                  </p>
-
-                  <p className="mt-5 text-3xl font-black tracking-tight text-emerald-700">
-                    {formatNumber(profile.lockedCredit)}
-                  </p>
-
-                  <p className="mt-2 text-xs text-neutral-500">تومان</p>
-                </div>
-
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100">
-                  <LockKeyhole className="h-6 w-6 text-emerald-600" />
-                </div>
-              </div>
-            </div>
-
-            {/* Available */}
-
-            <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-6 shadow-sm">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-sm font-bold text-neutral-700">
-                    اعتبار قابل استفاده
-                  </p>
-
-                  <p className="mt-5 text-3xl font-black tracking-tight text-blue-700">
-                    {formatNumber(availableCredit)}
-                  </p>
-
-                  <p className="mt-2 text-xs text-neutral-500">تومان</p>
-                </div>
-
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100">
-                  <Wallet className="h-6 w-6 text-blue-600" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ================= ACCOUNT SUMMARY ================= */}
-
-        <section className="mt-6 rounded-2xl border border-[#E9E9EF] bg-white p-6 shadow-sm">
-          <div className="flex items-start gap-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-neutral-100">
-              <BriefcaseBusiness className="h-5 w-5 text-neutral-700" />
-            </div>
-
-            <div>
-              <h3 className="text-sm font-black">خلاصه وضعیت حساب</h3>
-
-              <p className="mt-2 text-xs leading-6 text-neutral-500">
-                شما در حال حاضر{" "}
-                <span className="font-black text-neutral-700">
-                  {formatNumber(profile.countOfActiveOfferings)}
-                </span>{" "}
-                عرضه فعال دارید و از مجموع{" "}
-                <span className="font-black text-neutral-700">
+                <div className="stat-val">
                   {formatNumber(profile.totalCredit)}
-                </span>{" "}
-                تومان اعتبار،{" "}
-                <span className="font-black text-emerald-700">
-                  {formatNumber(profile.lockedCredit)}
-                </span>{" "}
-                تومان در عرضه‌ها قفل شده است.
-              </p>
+                  <small> تومان</small>
+                </div>
+              </span>
             </div>
+
+            {/* اعتبار قفل شده */}
+
+            <div className="stat">
+              <span className="stat-ico i-red">
+                <LockKeyhole className="ic" />
+              </span>
+
+              <span>
+                <span className="stat-lbl">اعتبار قفل شده</span>
+
+                <div className="stat-val">
+                  {formatNumber(profile.lockedCredit)}
+                  <small> تومان</small>
+                </div>
+              </span>
+            </div>
+
+            {/* اعتبار قابل استفاده */}
+
+            <div className="stat">
+              <span className="stat-ico i-green">
+                <Wallet className="ic" />
+              </span>
+
+              <span>
+                <span className="stat-lbl">اعتبار قابل استفاده</span>
+
+                <div className="stat-val">
+                  {formatNumber(availableCredit)}
+                  <small> تومان</small>
+                </div>
+              </span>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      {/* ================= خلاصه وضعیت حساب ================= */}
+
+      <section className="panel">
+        <div className="panel-head">
+          <BriefcaseBusiness className="ic" />
+
+          <h2>خلاصه وضعیت حساب</h2>
+        </div>
+
+        <div className="card-b">
+          <div className="card-note" style={{ marginTop: 0 }}>
+            <ShieldCheck className="ic" />
+
+            <span>
+              شما در حال حاضر{" "}
+              <b>{formatNumber(profile.countOfActiveOfferings)}</b> عرضه فعال
+              دارید و از مجموع{" "}
+              <b>{formatNumber(profile.totalCredit)}</b> تومان اعتبار،{" "}
+              <b style={{ color: "var(--red)" }}>
+                {formatNumber(profile.lockedCredit)}
+              </b>{" "}
+              تومان در عرضه‌ها قفل شده است.
+            </span>
           </div>
-        </section>
-      </div>
-    </main>
+        </div>
+      </section>
+    </div>
   );
 }

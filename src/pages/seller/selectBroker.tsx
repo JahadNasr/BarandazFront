@@ -9,12 +9,21 @@ import {
 } from "../../api/brokerApi";
 
 import {
-  UserRound,
-  Pencil,
-  CheckCircle2,
+  AlertCircle,
+  ArrowRight,
+  ArrowUpDown,
   Award,
+  CheckCircle2,
   CircleCheck,
+  Pencil,
+  UserRound,
+  Users,
 } from "lucide-react";
+
+/*
+ * انتخاب کارگزار — بازطراحی با کلاس‌های دیزاین‌سیستم «تالار حراج» (talar.css)
+ * منطق دریافت لیست، مرتب‌سازی، انتخاب و ارسال درخواست بدون تغییر حفظ شده است.
+ */
 
 const calculateSuccessRate = (broker: Broker): number => {
   if (!broker.countOfAllBrokerage || broker.countOfAllBrokerage <= 0) {
@@ -194,254 +203,480 @@ export default function SelectBroker() {
   // ------------------------------------------
 
   return (
-    <main
-      dir="rtl"
-      className="min-h-screen bg-[#F6F6F9] text-[#2F2F38]"
-      style={{
-        fontFamily: "var(--font-fa)",
-      }}
-    >
-      {/* Header */}
+    <div className="page">
+      {/* ================= سرصفحه ================= */}
 
-      <header className="border-b border-[#E9E9EF] bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
-          <div>
-            <p className="text-xs font-bold text-yellow-700">مدیریت عرضه</p>
+      <div className="page-head">
+        <div>
+          <h1>انتخاب کارگزار</h1>
 
-            <h1 className="mt-1 text-2xl font-black">انتخاب کارگزار</h1>
+          <p>
+            کارگزاری را انتخاب کنید که می‌خواهید عرضه شما را مدیریت کند.
+          </p>
 
-            <p className="mt-1 text-sm text-neutral-500">
-              کارگزاری را انتخاب کنید که می‌خواهید عرضه شما را مدیریت کند.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate("/seller")}
-            className="rounded-xl border border-neutral-200 px-4 py-2 text-sm font-bold transition hover:bg-neutral-50"
-          >
-            بازگشت
-          </button>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-6xl p-5 pb-32 sm:p-8 sm:pb-36">
-        {/* Error */}
-
-        {error && (
-          <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-700">
-            {error}
-          </div>
-        )}
-
-        {/* Top controls */}
-
-        <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-[#E9E9EF] bg-white p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-sm font-black">
-              {brokers.length.toLocaleString("fa-IR")} کارگزار
-            </p>
-
-            <p className="mt-1 text-xs text-neutral-500">
-              بر اساس عملکرد و سابقه می‌توانید انتخاب کنید.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-neutral-500">
-              مرتب‌سازی:
+          <div className="mech-chips">
+            <span className="mech-chip">
+              <Users className="ic" />
+              مدیریت عرضه
             </span>
-
-            <select
-              value={sortType}
-              onChange={(e) =>
-                setSortType(e.target.value as "successRate" | "total")
-              }
-              className="rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm font-bold outline-none focus:border-yellow-500"
-            >
-              <option value="successRate">بهترین عملکرد</option>
-
-              <option value="total">بیشترین سابقه</option>
-            </select>
           </div>
         </div>
 
-        {/* Loading */}
+        <button
+          type="button"
+          onClick={() => navigate("/seller")}
+          className="btn btn-ghost"
+          style={{ marginInlineStart: "auto" }}
+        >
+          <ArrowRight className="ic" />
+          بازگشت
+        </button>
+      </div>
 
-        {loading ? (
-          <div className="rounded-3xl border border-[#E9E9EF] bg-white p-16 text-center">
-            <div className="text-sm font-bold text-neutral-500">
-              در حال دریافت لیست کارگزارها...
-            </div>
+      {/* ================= خطا ================= */}
+
+      {error && (
+        <div
+          role="alert"
+          className="auth-error"
+          style={{ marginBottom: 16, background: "var(--red-soft)" }}
+        >
+          <AlertCircle className="ic" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* ================= شمارش و مرتب‌سازی ================= */}
+
+      <section className="filters">
+        <span className="fgroup">
+          <Users className="ic-sm" />
+          <span>
+            <b style={{ color: "var(--navy)" }}>
+              {brokers.length.toLocaleString("fa-IR")} کارگزار
+            </b>{" "}
+            — بر اساس عملکرد و سابقه می‌توانید انتخاب کنید.
+          </span>
+        </span>
+
+        <span className="fgroup" style={{ marginInlineStart: "auto" }}>
+          <span className="lbl">
+            <ArrowUpDown className="ic-sm" />
+            مرتب‌سازی:
+          </span>
+
+          <select
+            value={sortType}
+            onChange={(e) =>
+              setSortType(e.target.value as "successRate" | "total")
+            }
+            style={{
+              border: "1px solid var(--line)",
+              borderRadius: 10,
+              background: "#fff",
+              padding: "7px 11px",
+              fontSize: 12.5,
+              fontWeight: 700,
+              color: "var(--ink)",
+              outline: "none",
+            }}
+          >
+            <option value="successRate">بهترین عملکرد</option>
+
+            <option value="total">بیشترین سابقه</option>
+          </select>
+        </span>
+      </section>
+
+      {/* ================= بارگذاری ================= */}
+
+      {loading && (
+        <div className="card" style={{ padding: "46px 0", textAlign: "center" }}>
+          <div
+            className="spin"
+            style={{
+              width: 34,
+              height: 34,
+              margin: "0 auto",
+              borderRadius: "50%",
+              border: "3.5px solid var(--line)",
+              borderTopColor: "var(--orange)",
+              animation: "spin 0.9s linear infinite",
+            }}
+          />
+
+          <p
+            style={{
+              marginTop: 14,
+              fontSize: 12.5,
+              fontWeight: 700,
+              color: "var(--ink2)",
+            }}
+          >
+            در حال دریافت لیست کارگزارها...
+          </p>
+        </div>
+      )}
+
+      {/* ================= خالی ================= */}
+
+      {!loading && sortedBrokers.length === 0 && (
+        <div className="card" style={{ padding: "46px 0", textAlign: "center" }}>
+          <div
+            style={{
+              width: 62,
+              height: 62,
+              margin: "0 auto",
+              borderRadius: 18,
+              background: "var(--navy-soft)",
+              color: "var(--navy)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <UserRound style={{ width: 28, height: 28 }} />
           </div>
-        ) : sortedBrokers.length === 0 ? (
-          /* Empty */
 
-          <div className="rounded-3xl border border-[#E9E9EF] bg-white p-16 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F6F6F9]">
-              <UserRound className="h-8 w-8 text-neutral-400" />
-            </div>
+          <h2
+            style={{
+              marginTop: 16,
+              fontSize: 14.5,
+              fontWeight: 900,
+              color: "var(--navy)",
+            }}
+          >
+            کارگزاری پیدا نشد
+          </h2>
 
-            <h2 className="mt-5 font-black">کارگزاری پیدا نشد</h2>
+          <p style={{ marginTop: 6, fontSize: 12.3, color: "var(--ink2)" }}>
+            در حال حاضر کارگزاری برای انتخاب وجود ندارد.
+          </p>
+        </div>
+      )}
 
-            <p className="mt-2 text-sm text-neutral-500">
-              در حال حاضر کارگزاری برای انتخاب وجود ندارد.
-            </p>
-          </div>
-        ) : (
-          /* Brokers */
+      {/* ================= لیست کارگزارها ================= */}
 
-          <div className="grid gap-5 md:grid-cols-2">
-            {sortedBrokers.map((broker, index) => {
-              const rate = calculateSuccessRate(broker);
+      {!loading && sortedBrokers.length > 0 && (
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+          {sortedBrokers.map((broker, index) => {
+            const rate = calculateSuccessRate(broker);
 
-              const hasSuccessfulBrokerage = broker.countOfSuccessBrokerage > 0;
+            const hasSuccessfulBrokerage = broker.countOfSuccessBrokerage > 0;
 
-              const isSelected = selectedBroker?.id === broker.id;
+            const isSelected = selectedBroker?.id === broker.id;
 
-              return (
-                <div
-                  key={broker.id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => {
+            return (
+              <div
+                key={broker.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => {
+                  if (!sendingRequest) {
+                    setSelectedBroker(broker);
+                    setError("");
+                  }
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+
                     if (!sendingRequest) {
                       setSelectedBroker(broker);
                       setError("");
                     }
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
+                  }
+                }}
+                className="card"
+                style={{
+                  cursor: sendingRequest ? "not-allowed" : "pointer",
+                  borderColor: isSelected ? "var(--orange-line)" : undefined,
+                  boxShadow: isSelected
+                    ? "0 0 0 3px rgba(255,152,40,.13)"
+                    : undefined,
+                  opacity: sendingRequest ? 0.85 : 1,
+                  transition: "border-color .15s, box-shadow .15s",
+                }}
+              >
+                {/* نوار نشانگر انتخاب */}
 
-                      if (!sendingRequest) {
-                        setSelectedBroker(broker);
-                        setError("");
-                      }
-                    }
-                  }}
-                  className={`relative cursor-pointer overflow-hidden rounded-3xl border bg-white p-6 shadow-sm transition-all duration-200 ${
-                    isSelected
-                      ? "border-[#FF9828] bg-[#FFFBF6] shadow-md ring-4 ring-[#FF9828]/10"
-                      : "border-[#E9E9EF] hover:-translate-y-0.5 hover:border-[#9A9CAB] hover:shadow-md"
-                  } ${sendingRequest ? "cursor-not-allowed opacity-80" : ""}`}
-                >
-                  {/* Selected indicator */}
+                {isSelected && (
+                  <div style={{ height: 4, background: "var(--orange)" }} />
+                )}
+
+                <div className="card-b" style={{ position: "relative" }}>
+                  {/* نشان انتخاب‌شده */}
 
                   {isSelected && (
-                    <>
-                      <div className="absolute inset-x-0 top-0 h-1 bg-[#FF9828]" />
-
-                      <div className="absolute left-5 top-5 flex items-center gap-1.5 rounded-full bg-[#FFF3E5] px-3 py-1.5 text-xs font-black text-[#8A5300]">
-                        <CircleCheck className="h-3.5 w-3.5" />
-                        انتخاب شده
-                      </div>
-                    </>
+                    <span
+                      className="status-tag"
+                      style={{
+                        position: "absolute",
+                        top: 14,
+                        insetInlineEnd: 14,
+                        background: "var(--orange-soft)",
+                        color: "var(--orange-deep)",
+                      }}
+                    >
+                      <CircleCheck className="ic-sm" />
+                      انتخاب شده
+                    </span>
                   )}
 
-                  {/* Best broker */}
+                  {/* بهترین عملکرد */}
 
                   {index === 0 && !isSelected && (
-                    <div className="absolute left-5 top-5 flex items-center gap-1.5 rounded-full bg-yellow-50 px-3 py-1.5 text-xs font-black text-yellow-800">
-                      <Award className="h-3.5 w-3.5" />
+                    <span
+                      className="status-tag st-fill"
+                      style={{
+                        position: "absolute",
+                        top: 14,
+                        insetInlineEnd: 14,
+                      }}
+                    >
+                      <Award className="ic-sm" />
                       بهترین عملکرد
-                    </div>
+                    </span>
                   )}
 
-                  {/* Broker information */}
+                  {/* اطلاعات کارگزار */}
 
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50">
-                      <UserRound className="h-7 w-7 text-neutral-400" />
+                  <div
+                    style={{ display: "flex", alignItems: "center", gap: 13 }}
+                  >
+                    <div
+                      style={{
+                        width: 52,
+                        height: 52,
+                        flex: "none",
+                        borderRadius: 15,
+                        border: "1.5px solid var(--navy-2)",
+                        background: "var(--navy-soft)",
+                        color: "var(--navy)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <UserRound style={{ width: 24, height: 24 }} />
                     </div>
 
-                    <div className="min-w-0">
-                      <h2 className="text-lg font-black">
+                    <div>
+                      <h2
+                        style={{
+                          margin: 0,
+                          fontSize: 15,
+                          fontWeight: 900,
+                          color: "var(--ink)",
+                        }}
+                      >
                         {broker.name} {broker.lastName}
                       </h2>
 
-                      <p className="mt-1 text-xs text-neutral-500">
+                      <p
+                        style={{
+                          margin: 0,
+                          marginTop: 2,
+                          fontSize: 11,
+                          color: "var(--ink3)",
+                        }}
+                      >
                         کارگزار بازار
                       </p>
                     </div>
                   </div>
 
-                  {/* Success rate */}
+                  {/* نرخ موفقیت */}
 
-                  <div className="mt-6">
+                  <div style={{ marginTop: 16 }}>
                     {hasSuccessfulBrokerage ? (
                       <>
-                        <div className="mb-2 flex items-center justify-between">
-                          <span className="text-xs font-bold text-neutral-500">
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            marginBottom: 8,
+                          }}
+                        >
+                          <span
+                            style={{
+                              fontSize: 11.5,
+                              fontWeight: 700,
+                              color: "var(--ink2)",
+                            }}
+                          >
                             نرخ موفقیت
                           </span>
 
-                          <span className="text-lg font-black">
-                            {rate.toFixed(1)}٪
+                          <span
+                            className="num"
+                            style={{
+                              fontSize: 16,
+                              fontWeight: 900,
+                              color: "var(--navy)",
+                            }}
+                          >
+                            {rate.toLocaleString("fa-IR", {
+                              minimumFractionDigits: 1,
+                              maximumFractionDigits: 1,
+                            })}
+                            ٪
                           </span>
                         </div>
 
-                        <div className="h-2 overflow-hidden rounded-full bg-neutral-100">
-                          <div
-                            className="h-full rounded-full bg-yellow-400 transition-all"
-                            style={{
-                              width: `${Math.min(rate, 100)}%`,
-                            }}
+                        <div className="pbar">
+                          <i
+                            style={{ width: `${Math.min(rate, 100)}%` }}
                           />
                         </div>
                       </>
                     ) : (
-                      <div className="flex items-center gap-3 rounded-2xl border border-neutral-100 bg-[#FAFAFC] px-4 py-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-neutral-100">
-                          <Award className="h-4 w-4 text-neutral-400" />
-                        </div>
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: 10,
+                          alignItems: "flex-start",
+                          background: "var(--bg)",
+                          borderRadius: "var(--r-md)",
+                          padding: "11px 14px",
+                        }}
+                      >
+                        <span
+                          style={{
+                            width: 36,
+                            height: 36,
+                            flex: "none",
+                            borderRadius: 10,
+                            background: "var(--line-2)",
+                            color: "var(--ink3)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          <Award className="ic" />
+                        </span>
 
-                        <div>
-                          <p className="text-xs font-bold text-neutral-500">
+                        <span>
+                          <span
+                            style={{
+                              display: "block",
+                              fontSize: 12,
+                              fontWeight: 700,
+                              color: "var(--ink2)",
+                            }}
+                          >
                             سابقه موفقی ثبت نشده
-                          </p>
+                          </span>
 
-                          <p className="mt-1 text-[11px] text-neutral-400">
+                          <span
+                            style={{
+                              display: "block",
+                              marginTop: 2,
+                              fontSize: 10.8,
+                              color: "var(--ink3)",
+                            }}
+                          >
                             هنوز معامله موفقی برای این کارگزار ثبت نشده است.
-                          </p>
-                        </div>
+                          </span>
+                        </span>
                       </div>
                     )}
                   </div>
 
-                  {/* Statistics */}
+                  {/* آمار */}
 
-                  <div className="mt-6 grid grid-cols-2 gap-3">
-                    <div className="rounded-2xl bg-[#FAFAFC] p-4">
-                      <p className="text-xs font-bold text-neutral-400">
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "1fr 1fr",
+                      gap: 10,
+                      marginTop: 14,
+                    }}
+                  >
+                    <div
+                      style={{
+                        background: "var(--bg)",
+                        borderRadius: "var(--r-md)",
+                        padding: "12px 14px",
+                      }}
+                    >
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: 10.5,
+                          fontWeight: 700,
+                          color: "var(--ink3)",
+                        }}
+                      >
                         کل عرضه‌ها
                       </p>
 
-                      <p className="mt-2 text-xl font-black">
+                      <p
+                        className="num"
+                        style={{
+                          margin: 0,
+                          marginTop: 4,
+                          fontSize: 17,
+                          fontWeight: 900,
+                          color: "var(--navy)",
+                        }}
+                      >
                         {broker.countOfAllBrokerage.toLocaleString("fa-IR")}
                       </p>
                     </div>
 
-                    <div className="rounded-2xl bg-[#FAFAFC] p-4">
-                      <p className="text-xs font-bold text-neutral-400">
+                    <div
+                      style={{
+                        background: "var(--bg)",
+                        borderRadius: "var(--r-md)",
+                        padding: "12px 14px",
+                      }}
+                    >
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: 10.5,
+                          fontWeight: 700,
+                          color: "var(--ink3)",
+                        }}
+                      >
                         عرضه‌های موفق
                       </p>
 
-                      <p className="mt-2 text-xl font-black">
+                      <p
+                        className="num"
+                        style={{
+                          margin: 0,
+                          marginTop: 4,
+                          fontSize: 17,
+                          fontWeight: 900,
+                          color: "var(--green)",
+                        }}
+                      >
                         {broker.countOfSuccessBrokerage.toLocaleString("fa-IR")}
                       </p>
                     </div>
                   </div>
 
-                  {/* Selection hint */}
+                  {/* راهنمای انتخاب */}
 
                   <div
-                    className={`mt-6 flex items-center justify-center gap-2 rounded-xl py-3 text-xs font-bold transition ${
-                      isSelected ? "text-[#8A5300]" : "text-neutral-400"
-                    }`}
+                    style={{
+                      marginTop: 14,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 6,
+                      fontSize: 11,
+                      fontWeight: 700,
+                      color: isSelected ? "var(--orange-deep)" : "var(--ink3)",
+                    }}
                   >
                     {isSelected ? (
                       <>
-                        <CheckCircle2 className="h-4 w-4" />
+                        <CheckCircle2 className="ic-sm" />
                         این کارگزار انتخاب شده است
                       </>
                     ) : (
@@ -449,35 +684,79 @@ export default function SelectBroker() {
                     )}
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
-      {/* Bottom confirmation bar */}
+      {/* ================= نوار تأیید پایین ================= */}
 
       {selectedBroker && (
-        <div className="fixed inset-x-0 bottom-0 z-50 border-t border-neutral-200 bg-white/95 p-4 shadow-2xl backdrop-blur">
-          <div className="mx-auto flex max-w-6xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          style={{
+            position: "fixed",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 50,
+            background: "rgba(255,255,255,.95)",
+            backdropFilter: "blur(6px)",
+            borderTop: "1px solid var(--line)",
+            boxShadow: "0 -8px 24px rgba(46,49,89,.08)",
+            padding: "14px 24px",
+          }}
+        >
+          <div
+            style={{
+              maxWidth: 1320,
+              margin: "0 auto",
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
+              flexWrap: "wrap",
+            }}
+          >
             <div>
-              <p className="text-xs font-bold text-neutral-500">
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  color: "var(--ink2)",
+                }}
+              >
                 کارگزار انتخاب‌شده
               </p>
 
-              <p className="mt-1 font-black">
+              <p
+                style={{
+                  margin: 0,
+                  marginTop: 2,
+                  fontSize: 13.5,
+                  fontWeight: 900,
+                  color: "var(--navy)",
+                }}
+              >
                 {selectedBroker.name} {selectedBroker.lastName}
               </p>
             </div>
 
-            <div className="flex gap-3">
+            <div
+              style={{
+                marginInlineStart: "auto",
+                display: "flex",
+                gap: 10,
+                flexWrap: "wrap",
+              }}
+            >
               <button
                 type="button"
                 disabled={sendingRequest}
                 onClick={() => setSelectedBroker(null)}
-                className="flex items-center gap-2 rounded-xl border border-neutral-200 px-5 py-3 text-sm font-bold text-neutral-700 transition hover:bg-neutral-50 disabled:opacity-50"
+                className="btn btn-ghost"
               >
-                <Pencil className="h-4 w-4" />
+                <Pencil className="ic-sm" />
                 تغییر انتخاب
               </button>
 
@@ -485,9 +764,9 @@ export default function SelectBroker() {
                 type="button"
                 disabled={sendingRequest}
                 onClick={handleSendRequest}
-                className="flex items-center gap-2 rounded-xl bg-[#FF9828] px-6 py-3 text-sm font-black text-white transition hover:bg-[#EF7D00] disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn btn-primary"
               >
-                <CheckCircle2 className="h-4 w-4" />
+                <CheckCircle2 className="ic" />
 
                 {sendingRequest ? "در حال ارسال..." : "تأیید و ارسال درخواست"}
               </button>
@@ -495,6 +774,6 @@ export default function SelectBroker() {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import {
+  ArrowLeft,
+  Clock,
+  Coins,
+  Eye,
+  Package,
+  PackageOpen,
+  Plus,
+  Wallet,
+} from "lucide-react";
 
 import {
   getCustomerBalance,
@@ -107,6 +117,31 @@ const getStatusDisplayText = (status: unknown): string => {
   }
 };
 
+/* رنگ تگ وضعیت مطابق دیزاین‌سیستم تالار */
+const getStatusTagClass = (status: unknown): string => {
+  const normalizedStatus = getStatusText(status).toLowerCase();
+
+  if (
+    normalizedStatus === "available" ||
+    normalizedStatus === "active" ||
+    normalizedStatus === "فعال"
+  ) {
+    return "st-open";
+  }
+
+  if (
+    normalizedStatus === "partiallyreserved" ||
+    normalizedStatus === "pendingtobrokerapproval" ||
+    normalizedStatus === "13" ||
+    normalizedStatus === "pendingapproval" ||
+    normalizedStatus === "readyforboard"
+  ) {
+    return "st-fill";
+  }
+
+  return "st-done";
+};
+
 export default function Customer() {
   const navigate = useNavigate();
 
@@ -190,286 +225,317 @@ export default function Customer() {
   };
 
   return (
-    <main
-      dir="rtl"
-      className="min-h-screen bg-[#F6F6F9] text-[#2F2F38]"
-      style={{
-        fontFamily: "var(--font-fa)",
-      }}
-    >
-      {/* ================= HEADER ================= */}
+    <div className="page">
+      {/* ================= سرصفحه ================= */}
 
-      <header className="border-b border-[#E9E9EF] bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
-          <div>
-            <p className="text-xs font-bold text-yellow-700">داشبورد مشتری</p>
+      <div className="page-head">
+        <div>
+          <h1>داشبورد مشتری</h1>
 
-            <h1 className="mt-1 text-2xl font-black">خوش آمدید 👋</h1>
+          <p>
+            وضعیت عرضه‌ها و کیف پول خود را در یک نگاه مشاهده کنید و عرضه جدید
+            ثبت کنید.
+          </p>
 
-            <p className="mt-2 text-sm text-neutral-500">
-              وضعیت عرضه‌ها و کیف پول خود را در یک نگاه مشاهده کنید.
-            </p>
+          <div className="mech-chips">
+            <span className="mech-chip">
+              <Clock className="ic" />
+              دوره تسویه: <b>۱۰ روز</b>
+            </span>
+
+            <span className="mech-chip">
+              <Coins className="ic" />
+              واحد پول: <b>تومان</b>
+            </span>
           </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => navigate("/seller/offerings/create")}
+          className="btn btn-primary"
+          style={{ marginInlineStart: "auto" }}
+        >
+          <Plus className="ic" />
+          ثبت عرضه جدید
+        </button>
+      </div>
+
+      {/* خطا */}
+
+      {error && (
+        <div
+          role="alert"
+          className="auth-error"
+          style={{ marginBottom: 16, background: "var(--red-soft)" }}
+        >
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* ================= آمار ================= */}
+
+      <section className="stats">
+        <div className="stat">
+          <span className="stat-ico i-green">
+            <Package className="ic" />
+          </span>
+          <span>
+            <span className="stat-lbl">عرضه‌های فعال</span>
+            <div className="stat-val">
+              {loading ? "…" : activeOfferings.toLocaleString("fa-IR")}
+              <small> عرضه در بازار</small>
+            </div>
+          </span>
+        </div>
+
+        <div className="stat">
+          <span className="stat-ico i-orange">
+            <Wallet className="ic" />
+          </span>
+          <span>
+            <span className="stat-lbl">موجودی کیف پول</span>
+            <div className="stat-val">
+              {loading ? "…" : balance ? formatMoney(balance.balance) : "۰"}
+              <small> تومان</small>
+            </div>
+          </span>
+        </div>
+
+        <div className="stat">
+          <span className="stat-ico i-navy">
+            <PackageOpen className="ic" />
+          </span>
+          <span>
+            <span className="stat-lbl">مجموع عرضه‌ها</span>
+            <div className="stat-val">
+              {loading ? "…" : offerings.length.toLocaleString("fa-IR")}
+              <small> مورد از ابتدا</small>
+            </div>
+          </span>
+        </div>
+      </section>
+
+      {/* ================= آخرین عرضه‌ها ================= */}
+
+      <section className="panel">
+        <div className="panel-head">
+          <Eye className="ic" />
+          <h2>آخرین عرضه‌ها</h2>
+          <span style={{ fontSize: 11, color: "var(--ink3)" }}>
+            ۱۰ عرضه اخیر شما
+          </span>
 
           <button
             type="button"
-            onClick={() => navigate("/seller/offerings/create")}
-            className="rounded-xl bg-[#FF9828] px-5 py-3 text-sm font-black text-white transition hover:bg-[#EF7D00]"
+            onClick={() => navigate("/seller/offerings/history")}
+            className="btn btn-ghost"
+            style={{ marginInlineStart: "auto", padding: "7px 13px" }}
           >
-            + ثبت عرضه جدید
+            مشاهده همه
+            <ArrowLeft className="ic-sm" />
           </button>
         </div>
-      </header>
 
-      {/* ================= CONTENT ================= */}
+        {/* Loading */}
 
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
-        {/* Error */}
+        {loading && (
+          <div style={{ padding: "46px 0", textAlign: "center" }}>
+            <div
+              className="spin"
+              style={{
+                width: 34,
+                height: 34,
+                margin: "0 auto",
+                borderRadius: "50%",
+                border: "3.5px solid var(--line)",
+                borderTopColor: "var(--orange)",
+                animation: "spin 0.9s linear infinite",
+              }}
+            />
 
-        {error && (
-          <div
-            role="alert"
-            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm leading-7 text-red-700"
-          >
-            {error}
+            <p
+              style={{
+                marginTop: 14,
+                fontSize: 12.5,
+                fontWeight: 700,
+                color: "var(--ink2)",
+              }}
+            >
+              در حال دریافت اطلاعات...
+            </p>
           </div>
         )}
 
-        {/* ================= STATISTICS ================= */}
+        {/* Empty */}
 
-        <section className="grid gap-5 sm:grid-cols-2">
-          <StatCard
-            title="عرضه‌های فعال"
-            value={loading ? "..." : activeOfferings.toLocaleString("fa-IR")}
-            description="عرضه فعال در بازار"
-          />
-
-          <StatCard
-            title="موجودی کیف پول"
-            value={
-              loading ? "..." : balance ? formatMoney(balance.balance) : "۰"
-            }
-            description={balance?.currency ?? "IRR"}
-          />
-        </section>
-
-        {/* ================= RECENT OFFERINGS ================= */}
-
-        <section className="mt-8 overflow-hidden rounded-3xl border border-[#E9E9EF] bg-white shadow-sm">
-          {/* Section Header */}
-
-          <div className="flex items-center justify-between border-b border-[#F1F1F5] p-6">
-            <div>
-              <h2 className="text-lg font-black">آخرین عرضه‌ها</h2>
-
-              <p className="mt-1 text-sm text-neutral-500">۱۰ عرضه اخیر شما</p>
+        {!loading && recentOfferings.length === 0 && (
+          <div style={{ padding: "46px 0", textAlign: "center" }}>
+            <div
+              style={{
+                width: 62,
+                height: 62,
+                margin: "0 auto",
+                borderRadius: 18,
+                background: "var(--navy-soft)",
+                color: "var(--navy)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <PackageOpen style={{ width: 28, height: 28 }} />
             </div>
+
+            <h3
+              style={{
+                marginTop: 16,
+                fontSize: 14.5,
+                fontWeight: 900,
+                color: "var(--navy)",
+              }}
+            >
+              هنوز عرضه‌ای ثبت نکرده‌اید
+            </h3>
+
+            <p style={{ marginTop: 6, fontSize: 12.3, color: "var(--ink2)" }}>
+              اولین عرضه خود را ثبت کنید تا در این قسمت نمایش داده شود.
+            </p>
 
             <button
               type="button"
-              onClick={() => navigate("/seller/offerings/history")}
-              className="text-sm font-bold text-yellow-700 transition hover:text-yellow-800 hover:underline"
+              onClick={() => navigate("/seller/offerings/create")}
+              className="btn btn-primary"
+              style={{ marginTop: 18 }}
             >
-              مشاهده همه
+              <Plus className="ic" />
+              ثبت اولین عرضه
             </button>
           </div>
+        )}
 
-          {/* Loading */}
+        {/* Table */}
 
-          {loading && (
-            <div className="p-12 text-center">
-              <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-neutral-200 border-t-[#FF9828]" />
+        {!loading && recentOfferings.length > 0 && (
+          <div className="tbl-wrap">
+            <table className="tbl" style={{ minWidth: 860 }}>
+              <thead>
+                <tr>
+                  <th>محصول</th>
+                  <th>مقدار</th>
+                  <th>قیمت پایه</th>
+                  <th>وضعیت</th>
+                  <th>کارگزار</th>
+                  <th>تاریخ</th>
+                </tr>
+              </thead>
 
-              <p className="mt-4 text-sm font-bold text-neutral-500">
-                در حال دریافت اطلاعات...
-              </p>
-            </div>
-          )}
+              <tbody>
+                {recentOfferings.map((offering, index) => {
+                  const normalizedStatus = getStatusText(
+                    offering.status,
+                  ).toLowerCase();
 
-          {/* Empty */}
+                  const isPendingBrokerApproval =
+                    normalizedStatus === "pendingtobrokerapproval" ||
+                    normalizedStatus === "13";
+                  const statusText = getStatusDisplayText(offering.status);
 
-          {!loading && recentOfferings.length === 0 && (
-            <div className="p-12 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F6F6F9] text-2xl">
-                📦
-              </div>
+                  const isDraft =
+                    getStatusText(offering.status).toLowerCase() === "draft";
 
-              <h3 className="mt-5 font-black">هنوز عرضه‌ای ثبت نکرده‌اید</h3>
+                  const hasBroker =
+                    offering.supplierBrokerId !== null &&
+                    offering.supplierBrokerId !== undefined;
 
-              <p className="mt-2 text-sm text-neutral-500">
-                اولین عرضه خود را ثبت کنید تا در این قسمت نمایش داده شود.
-              </p>
+                  return (
+                    <tr
+                      key={`${offering.productName}-${offering.createDate}-${index}`}
+                    >
+                      {/* محصول */}
 
-              <button
-                type="button"
-                onClick={() => navigate("/seller/offerings/create")}
-                className="mt-5 rounded-xl bg-[#FF9828] px-5 py-3 text-sm font-black text-white transition hover:bg-[#EF7D00]"
-              >
-                ثبت اولین عرضه
-              </button>
-            </div>
-          )}
+                      <td className="prod">
+                        <b>{offering.productName || "-"}</b>
+                      </td>
 
-          {/* Table */}
+                      {/* مقدار */}
 
-          {!loading && recentOfferings.length > 0 && (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[850px]">
-                <thead className="bg-[#FAFAFC]">
-                  <tr className="text-right">
-                    <th className="px-6 py-4 text-xs font-black text-neutral-500">
-                      محصول
-                    </th>
+                      <td className="qty">
+                        <b>
+                          {Number(offering.amount) > 0
+                            ? Number(offering.amount).toLocaleString("fa-IR")
+                            : (offering.amount || "-")}
+                        </b>
+                      </td>
 
-                    <th className="px-6 py-4 text-xs font-black text-neutral-500">
-                      مقدار
-                    </th>
+                      {/* قیمت */}
 
-                    <th className="px-6 py-4 text-xs font-black text-neutral-500">
-                      قیمت
-                    </th>
-
-                    <th className="px-6 py-4 text-xs font-black text-neutral-500">
-                      وضعیت
-                    </th>
-
-                    <th className="px-6 py-4 text-xs font-black text-neutral-500">
-                      کارگزار
-                    </th>
-
-                    <th className="px-6 py-4 text-xs font-black text-neutral-500">
-                      تاریخ
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody className="divide-y divide-[#F1F1F5]">
-                  {recentOfferings.map((offering, index) => {
-                    const isActive = isOfferingActive(offering.status);
-
-                    const normalizedStatus = getStatusText(
-                      offering.status,
-                    ).toLowerCase();
-
-                    const isPendingBrokerApproval =
-                      normalizedStatus === "pendingtobrokerapproval" ||
-                      normalizedStatus === "13";
-                    const statusText = getStatusDisplayText(offering.status);
-
-                    const isDraft =
-                      getStatusText(offering.status).toLowerCase() === "draft";
-
-                    const hasBroker =
-                      offering.supplierBrokerId !== null &&
-                      offering.supplierBrokerId !== undefined;
-
-                    return (
-                      <tr
-                        key={`${offering.productName}-${offering.createDate}-${index}`}
-                        className="transition hover:bg-[#FAFAFC]"
-                      >
-                        {/* Product */}
-
-                        <td className="px-6 py-5">
-                          <span className="font-black">
-                            {offering.productName || "-"}
-                          </span>
-                        </td>
-
-                        {/* Amount */}
-
-                        <td className="px-6 py-5 text-sm">
-                          {offering.amount || "-"}
-                        </td>
-
-                        {/* Price */}
-
-                        <td className="px-6 py-5 text-sm font-bold">
+                      <td className="price">
+                        <b>
                           {Number(offering.price ?? 0).toLocaleString("fa-IR")}
-                        </td>
+                        </b>
+                        <div className="sub">تومان</div>
+                      </td>
 
-                        {/* Status */}
+                      {/* وضعیت */}
 
-                        <td className="px-6 py-5">
-                          <span
-                            className={`inline-flex rounded-full px-3 py-1.5 text-xs font-bold ${
-                              isActive
-                                ? "bg-emerald-100 text-emerald-700"
-                                : "bg-neutral-100 text-neutral-600"
-                            }`}
-                          >
-                            {statusText}
+                      <td>
+                        <span
+                          className={`status-tag ${getStatusTagClass(offering.status)}`}
+                        >
+                          <i></i>
+                          {statusText}
+                        </span>
+                      </td>
+
+                      {/* کارگزار */}
+
+                      <td>
+                        {isPendingBrokerApproval ? (
+                          <span className="status-tag st-fill">
+                            <i></i>
+                            در انتظار تأیید کارگزار
                           </span>
-                        </td>
+                        ) : hasBroker ? (
+                          <span
+                            style={{ fontSize: 12.3, fontWeight: 700 }}
+                          >
+                            {offering.supplierBrokerName ||
+                              "کارگزار انتخاب شده"}
+                          </span>
+                        ) : isDraft ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!offering.id) return;
 
-                        {/* Broker */}
+                              navigate(
+                                `/seller/offerings/${offering.id}/select-broker`,
+                              );
+                            }}
+                            className="btn btn-primary"
+                            style={{ padding: "7px 13px", fontSize: 11.5 }}
+                          >
+                            انتخاب کارگزار
+                          </button>
+                        ) : (
+                          "-"
+                        )}
+                      </td>
 
-                        <td className="px-6 py-5 text-sm">
-                          {isPendingBrokerApproval ? (
-                            <span className="inline-flex rounded-full bg-yellow-100 px-3 py-1.5 text-xs font-bold text-yellow-700">
-                              در انتظار تأیید کارگزار
-                            </span>
-                          ) : hasBroker ? (
-                            <span className="font-bold text-neutral-700">
-                              {offering.supplierBrokerName ||
-                                "کارگزار انتخاب شده"}
-                            </span>
-                          ) : isDraft ? (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (!offering.id) return;
+                      {/* تاریخ */}
 
-                                navigate(
-                                  `/seller/offerings/${offering.id}/select-broker`,
-                                );
-                              }}
-                              className="rounded-xl bg-[#FF9828] px-4 py-2 text-xs font-black text-white transition hover:bg-[#EF7D00]"
-                            >
-                              انتخاب کارگزار
-                            </button>
-                          ) : (
-                            "-"
-                          )}
-                        </td>
-                        {/* Date */}
-
-                        <td className="px-6 py-5 text-sm text-neutral-500">
-                          {formatDate(offering.createDate)}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      </div>
-    </main>
-  );
-}
-
-/* ================= STAT CARD ================= */
-
-function StatCard({
-  title,
-  value,
-  description,
-}: {
-  title: string;
-  value: string;
-  description: string;
-}) {
-  return (
-    <div className="rounded-3xl border border-[#E9E9EF] bg-white p-6 shadow-sm">
-      <p className="text-sm font-bold text-neutral-500">{title}</p>
-
-      <div className="mt-4 flex items-end justify-between gap-4">
-        <span className="text-3xl font-black">{value}</span>
-
-        <span className="text-xs text-neutral-400">{description}</span>
-      </div>
+                      <td style={{ fontSize: 12, color: "var(--ink2)" }}>
+                        {formatDate(offering.createDate)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

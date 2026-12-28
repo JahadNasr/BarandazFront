@@ -1,9 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { BriefcaseBusiness, Gavel, ShieldCheck } from "lucide-react";
 import {
   registerBroker,
   type BrokerNaturalStatus,
 } from "../../api/brokerRegistration";
+
+/*
+ * ثبت‌نام کارگزار — بازطراحی با کلاس‌های دیزاین‌سیستم «تالار حراج» (talar.css)
+ * زبان بصری یکسان با صفحات ورود و تأیید کد (auth-*).
+ * منطق ثبت‌نام بدون تغییر حفظ شده است.
+ */
 
 export default function BrokerRegistration() {
   const navigate = useNavigate();
@@ -23,9 +30,6 @@ export default function BrokerRegistration() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
-
-  const inputClass =
-    "w-full rounded-xl border border-[var(--line)] bg-white px-4 py-3 text-right text-[var(--ink)] outline-none transition placeholder:text-neutral-400 focus:border-[var(--orange-deep)] focus:ring-2 focus:ring-[#FFD9B0]";
 
   const clearError = () => {
     if (error) {
@@ -167,272 +171,277 @@ export default function BrokerRegistration() {
   }
 
   return (
-    <main
-      dir="rtl"
-      className="min-h-screen bg-[var(--bg)] px-4 py-8 text-[var(--ink)] sm:py-12"
-      style={{ fontFamily: "var(--font-fa)" }}
-    >
-      <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl bg-white shadow-xl shadow-black/5">
-        <div className="grid md:grid-cols-[0.85fr_1.15fr]">
-          {/* Sidebar */}
-          <section className="relative overflow-hidden bg-[var(--navy)] p-7 text-white sm:p-10">
-            <div className="absolute -left-16 -top-16 h-48 w-48 rounded-full border-[30px] border-yellow-400/10" />
+    <main dir="rtl" className="auth-wrap">
+      <div className="auth-shell">
+        <div className="auth-card" style={{ maxWidth: 560 }}>
+          <div className="auth-strip"></div>
 
-            <button
-              type="button"
-              onClick={() => navigate("/market")}
-              className="relative mb-12 text-sm text-neutral-300 transition hover:text-yellow-400"
-            >
-              ← بازگشت به بازار
-            </button>
-
-            <div className="relative">
-              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--orange)] text-2xl font-black text-white">
-                ب
-              </div>
-
-              <p className="mb-3 text-sm font-semibold text-[#FF9828]">
-                ثبت‌نام کارگزار
-              </p>
-
-              <h1 className="mb-5 text-3xl font-black leading-relaxed sm:text-4xl">
-                شروع فعالیت
-                <br />
-                به‌عنوان کارگزار
-              </h1>
-
-              <p className="max-w-sm text-sm leading-8 text-neutral-300">
-                اطلاعات هویتی و محل فعالیت خود را ثبت کنید تا بتوانید به‌عنوان
-                کارگزار در بازار برانداز فعالیت کنید.
-              </p>
-
-              <div className="mt-10 space-y-4 text-sm text-neutral-200">
-                <p>✓ ثبت اطلاعات هویتی</p>
-                <p>✓ ثبت اطلاعات تماس</p>
-                <p>✓ ثبت محل فعالیت</p>
-                <p>✓ فعال‌سازی حساب کارگزاری</p>
-              </div>
-            </div>
-          </section>
-
-          {/* Form */}
-          <section className="p-6 sm:p-10 lg:p-12">
-            <div className="mb-8">
-              <span className="mb-3 inline-block rounded-full bg-yellow-100 px-3 py-1 text-xs font-bold text-yellow-800">
-                ثبت‌نام کارگزار
+          <div className="auth-body">
+            {/* برند */}
+            <div className="auth-brand">
+              <span className="brand-mark">
+                <Gavel />
               </span>
-
-              <h2 className="text-2xl font-black sm:text-3xl">
-                تکمیل اطلاعات کارگزاری
-              </h2>
-
-              <p className="mt-3 text-sm leading-7 text-neutral-500">
-                اطلاعات زیر را با دقت وارد کنید.
-              </p>
+              <span>
+                <b>تالار حراج</b>
+                <small>بازار معاملات محصولات کشاورزی</small>
+              </span>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {/* نام */}
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <label className="mb-2 block text-sm font-bold">نام</label>
+            <h1 className="auth-title">ثبت‌نام کارگزار</h1>
 
-                  <input
-                    className={inputClass}
-                    value={name}
-                    onChange={(e) => {
-                      setName(e.target.value);
-                      clearError();
-                    }}
-                    placeholder="نام"
-                    autoComplete="given-name"
-                    maxLength={100}
-                    required
-                  />
+            <p className="auth-sub">
+              اطلاعات هویتی و محل فعالیت خود را ثبت کنید تا به‌عنوان کارگزار در
+              تالار حراج فعالیت کنید.
+            </p>
+
+            <form onSubmit={handleSubmit} style={{ marginTop: 20 }}>
+              {/* نام و نام خانوادگی */}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 12,
+                }}
+              >
+                <div>
+                  <label className="auth-label">نام</label>
+
+                  <div className="auth-field">
+                    <input
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        clearError();
+                      }}
+                      placeholder="نام"
+                      autoComplete="given-name"
+                      maxLength={100}
+                      required
+                    />
+                  </div>
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-bold">
-                    نام خانوادگی
-                  </label>
+                  <label className="auth-label">نام خانوادگی</label>
 
-                  <input
-                    className={inputClass}
-                    value={lastName}
-                    onChange={(e) => {
-                      setLastName(e.target.value);
-                      clearError();
-                    }}
-                    placeholder="نام خانوادگی"
-                    autoComplete="family-name"
-                    maxLength={100}
-                    required
-                  />
+                  <div className="auth-field">
+                    <input
+                      value={lastName}
+                      onChange={(e) => {
+                        setLastName(e.target.value);
+                        clearError();
+                      }}
+                      placeholder="نام خانوادگی"
+                      autoComplete="family-name"
+                      maxLength={100}
+                      required
+                    />
+                  </div>
                 </div>
               </div>
 
               {/* نام پدر و کد ملی */}
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 12,
+                  marginTop: 16,
+                }}
+              >
                 <div>
-                  <label className="mb-2 block text-sm font-bold">
-                    نام پدر
-                  </label>
+                  <label className="auth-label">نام پدر</label>
 
-                  <input
-                    className={inputClass}
-                    value={fatherName}
-                    onChange={(e) => {
-                      setFatherName(e.target.value);
-                      clearError();
-                    }}
-                    placeholder="نام پدر"
-                    maxLength={100}
-                    required
-                  />
+                  <div className="auth-field">
+                    <input
+                      value={fatherName}
+                      onChange={(e) => {
+                        setFatherName(e.target.value);
+                        clearError();
+                      }}
+                      placeholder="نام پدر"
+                      maxLength={100}
+                      required
+                    />
+                  </div>
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-bold">کد ملی</label>
+                  <label className="auth-label">کد ملی</label>
 
-                  <input
-                    className={inputClass}
-                    value={nationalCode}
-                    onChange={(e) => {
-                      setNationalCode(
-                        e.target.value.replace(/\D/g, "").slice(0, 10),
-                      );
-                      clearError();
-                    }}
-                    placeholder="۱۰ رقم کد ملی"
-                    inputMode="numeric"
-                    maxLength={10}
-                    required
-                  />
+                  <div className="auth-field">
+                    <input
+                      value={nationalCode}
+                      onChange={(e) => {
+                        setNationalCode(
+                          e.target.value.replace(/\D/g, "").slice(0, 10),
+                        );
+                        clearError();
+                      }}
+                      placeholder="۱۰ رقم کد ملی"
+                      inputMode="numeric"
+                      maxLength={10}
+                      required
+                    />
+                  </div>
                 </div>
               </div>
 
               {/* تاریخ تولد */}
-              <div>
-                <label className="mb-2 block text-sm font-bold">
-                  تاریخ تولد
-                </label>
+              <div style={{ marginTop: 16 }}>
+                <label className="auth-label">تاریخ تولد</label>
 
-                <input
-                  type="date"
-                  className={inputClass}
-                  value={bornDate}
-                  onChange={(e) => {
-                    setBornDate(e.target.value);
-                    clearError();
-                  }}
-                  required
-                />
-              </div>
-
-              {/* موبایل و تلفن ثابت */}
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <label className="mb-2 block text-sm font-bold">
-                    شماره موبایل
-                  </label>
-
+                <div className="auth-field">
                   <input
-                    className={inputClass}
-                    value={phoneNumber}
+                    type="date"
+                    value={bornDate}
                     onChange={(e) => {
-                      setPhoneNumber(
-                        e.target.value.replace(/\D/g, "").slice(0, 11),
-                      );
+                      setBornDate(e.target.value);
                       clearError();
                     }}
-                    placeholder="09123456789"
-                    inputMode="numeric"
-                    maxLength={11}
                     required
                   />
                 </div>
+              </div>
+
+              {/* موبایل و تلفن ثابت */}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 12,
+                  marginTop: 16,
+                }}
+              >
+                <div>
+                  <label className="auth-label">شماره موبایل</label>
+
+                  <div className="auth-field">
+                    <input
+                      value={phoneNumber}
+                      onChange={(e) => {
+                        setPhoneNumber(
+                          e.target.value.replace(/\D/g, "").slice(0, 11),
+                        );
+                        clearError();
+                      }}
+                      placeholder="09123456789"
+                      inputMode="numeric"
+                      maxLength={11}
+                      required
+                    />
+                  </div>
+                </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-bold">
-                    تلفن ثابت
-                    <span className="mr-1 font-normal text-neutral-400">
-                      (اختیاری)
-                    </span>
+                  <label className="auth-label">
+                    تلفن ثابت{" "}
+                    <span style={{ color: "var(--ink3)" }}>(اختیاری)</span>
                   </label>
 
-                  <input
-                    className={inputClass}
-                    value={landlinePhone}
-                    onChange={(e) => {
-                      setLandlinePhone(e.target.value);
-                      clearError();
-                    }}
-                    placeholder="02112345678"
-                    inputMode="tel"
-                    maxLength={20}
-                  />
+                  <div className="auth-field">
+                    <input
+                      value={landlinePhone}
+                      onChange={(e) => {
+                        setLandlinePhone(e.target.value);
+                        clearError();
+                      }}
+                      placeholder="02112345678"
+                      inputMode="tel"
+                      maxLength={20}
+                    />
+                  </div>
                 </div>
               </div>
 
               {/* استان و شهر */}
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 12,
+                  marginTop: 16,
+                }}
+              >
                 <div>
-                  <label className="mb-2 block text-sm font-bold">استان</label>
+                  <label className="auth-label">استان</label>
 
-                  <input
-                    className={inputClass}
-                    value={brokerProvince}
-                    onChange={(e) => {
-                      setBrokerProvince(e.target.value);
-                      clearError();
-                    }}
-                    placeholder="استان محل فعالیت"
-                    maxLength={100}
-                    required
-                  />
+                  <div className="auth-field">
+                    <input
+                      value={brokerProvince}
+                      onChange={(e) => {
+                        setBrokerProvince(e.target.value);
+                        clearError();
+                      }}
+                      placeholder="استان محل فعالیت"
+                      maxLength={100}
+                      required
+                    />
+                  </div>
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-bold">شهر</label>
+                  <label className="auth-label">شهر</label>
 
-                  <input
-                    className={inputClass}
-                    value={brokerCity}
-                    onChange={(e) => {
-                      setBrokerCity(e.target.value);
-                      clearError();
-                    }}
-                    placeholder="شهر محل فعالیت"
-                    maxLength={100}
-                    required
-                  />
+                  <div className="auth-field">
+                    <input
+                      value={brokerCity}
+                      onChange={(e) => {
+                        setBrokerCity(e.target.value);
+                        clearError();
+                      }}
+                      placeholder="شهر محل فعالیت"
+                      maxLength={100}
+                      required
+                    />
+                  </div>
                 </div>
               </div>
 
               {/* آدرس */}
-              <div>
-                <label className="mb-2 block text-sm font-bold">
-                  آدرس محل فعالیت
-                </label>
+              <div style={{ marginTop: 16 }}>
+                <label className="auth-label">آدرس محل فعالیت</label>
 
-                <textarea
-                  className={`${inputClass} min-h-28 resize-none`}
-                  value={brokerAddress}
-                  onChange={(e) => {
-                    setBrokerAddress(e.target.value);
-                    clearError();
-                  }}
-                  placeholder="آدرس کامل محل فعالیت"
-                  maxLength={500}
-                  required
-                />
+                <div className="auth-field">
+                  <textarea
+                    value={brokerAddress}
+                    onChange={(e) => {
+                      setBrokerAddress(e.target.value);
+                      clearError();
+                    }}
+                    placeholder="آدرس کامل محل فعالیت"
+                    maxLength={500}
+                    required
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      border: "none",
+                      outline: "none",
+                      background: "transparent",
+                      padding: "13px 15px",
+                      fontSize: 14,
+                      fontWeight: 700,
+                      color: "var(--ink)",
+                      resize: "none",
+                      minHeight: 84,
+                      textAlign: "right",
+                    }}
+                  />
+                </div>
               </div>
 
-              {/* وضعیت شخص */}
-              <div>
-                <label className="mb-3 block text-sm font-bold">نوع شخص</label>
+              {/* نوع شخص */}
+              <div style={{ marginTop: 18 }}>
+                <label className="auth-label">نوع شخص</label>
 
-                <div className="space-y-3">
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: 10,
+                  }}
+                >
                   {[
                     {
                       value: 1 as BrokerNaturalStatus,
@@ -444,76 +453,120 @@ export default function BrokerRegistration() {
                       title: "حقوقی",
                       desc: "ثبت‌نام به‌عنوان شخص حقوقی",
                     },
-                  ].map((option) => (
-                    <label
-                      key={option.value}
-                      className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition ${
-                        status === option.value
-                          ? "border-yellow-400 bg-yellow-50"
-                          : "border-[var(--line)] hover:border-neutral-300"
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="status"
-                        value={option.value}
-                        checked={status === option.value}
-                        onChange={() => {
+                  ].map((option) => {
+                    const active = status === option.value;
+
+                    return (
+                      <label
+                        key={option.value}
+                        onClick={() => {
                           setStatus(option.value);
                           clearError();
                         }}
-                        className="h-4 w-4 accent-yellow-400"
-                      />
+                        className="fsel"
+                        style={{
+                          justifyContent: "flex-start",
+                          gap: 9,
+                          padding: "11px 14px",
+                          borderRadius: 12,
+                          cursor: "pointer",
+                          borderColor: active
+                            ? "var(--orange-line)"
+                            : undefined,
+                          background: active ? "var(--orange-soft)" : "#fff",
+                          color: active ? "var(--orange-deep)" : undefined,
+                        }}
+                      >
+                        <input
+                          type="radio"
+                          name="status"
+                          value={option.value}
+                          checked={active}
+                          onChange={() => {
+                            setStatus(option.value);
+                            clearError();
+                          }}
+                          style={{ accentColor: "var(--orange)" }}
+                        />
 
-                      <span className="flex-1">
-                        <span className="block text-sm font-bold">
-                          {option.title}
-                        </span>
+                        <span style={{ flex: 1 }}>
+                          <span
+                            style={{
+                              display: "block",
+                              fontSize: 12.5,
+                              fontWeight: 800,
+                              color: active
+                                ? "var(--orange-deep)"
+                                : "var(--ink)",
+                            }}
+                          >
+                            {option.title}
+                          </span>
 
-                        <span className="mt-1 block text-xs text-neutral-500">
-                          {option.desc}
+                          <span
+                            style={{
+                              display: "block",
+                              fontSize: 10.8,
+                              color: "var(--ink3)",
+                              marginTop: 2,
+                            }}
+                          >
+                            {option.desc}
+                          </span>
                         </span>
-                      </span>
-                    </label>
-                  ))}
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Error */}
+              {/* خطا */}
               {error && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-7 text-red-700"
+                  className="auth-error"
+                  style={{ marginTop: 16 }}
                 >
-                  {error}
+                  <ShieldCheck className="ic" />
+                  <span>{error}</span>
                 </div>
               )}
 
-              {/* Success */}
+              {/* موفقیت */}
               {success && (
                 <div
                   role="status"
-                  className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm leading-7 text-green-700"
+                  className="auth-ok"
+                  style={{ marginTop: 16 }}
                 >
-                  {success}
+                  <ShieldCheck className="ic" />
+                  <span>{success}</span>
                 </div>
               )}
 
-              {/* Submit */}
+              {/* ثبت */}
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-xl bg-[var(--orange)] px-5 py-4 font-black text-white transition hover:bg-[var(--orange-deep)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn btn-primary auth-btn"
+                style={{ marginTop: 20 }}
               >
+                <BriefcaseBusiness className="ic" />
                 {loading ? "در حال ثبت اطلاعات..." : "ثبت‌نام کارگزار"}
               </button>
-
-              <p className="text-center text-xs leading-6 text-neutral-400">
-                پیش از ثبت، از صحت اطلاعات هویتی و محل فعالیت خود اطمینان حاصل
-                کنید.
-              </p>
             </form>
-          </section>
+
+            {/* بازگشت */}
+            <div className="auth-alt">
+              <button type="button" onClick={() => navigate("/market")}>
+                بازگشت به تابلوی بازار
+              </button>
+            </div>
+          </div>
+
+          <div className="auth-foot">
+            پیش از ثبت، از صحت اطلاعات هویتی و محل فعالیت خود اطمینان حاصل کنید.
+          </div>
         </div>
       </div>
     </main>

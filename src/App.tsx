@@ -89,15 +89,18 @@ function App() {
           element={<SelectBroker />}
         />
 
+        {/* Attachments (مدارک عرضه) */}
+
+        <Route
+          path="offerings/:id/attachments"
+          element={<OfferingAttachmentsPage />}
+        />
+
         {/* Wallet */}
 
         <Route path="wallet" element={<SellerWalletPage />} />
       </Route>
 
-      <Route
-        path="/offerings/:id/attachments"
-        element={<OfferingAttachmentsPage />}
-      />
       {/* ================= BROKER ================= */}
 
       <Route path="/broker" element={<BrokerLayout />}>

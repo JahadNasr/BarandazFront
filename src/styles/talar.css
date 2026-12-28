@@ -412,3 +412,6 @@ table.tbl{width:100%; border-collapse:collapse; font-size:12.5px; min-width:920p
 .auth-phone-chip b{direction:ltr}
 .otp-input{letter-spacing:.55em; text-indent:.55em; font-size:22px; font-weight:900; height:62px; text-align:center; direction:ltr}
 .auth-foot{text-align:center; font-size:11px; color:var(--ink3); padding:0 20px 18px; line-height:1.9}
+
+/* ---------- shared spinner ---------- */
+@keyframes spin{to{transform:rotate(360deg)}}

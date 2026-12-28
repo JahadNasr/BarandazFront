@@ -3,16 +3,16 @@ import type { ChangeEvent } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
 import {
+  AlertCircle,
   ArrowRight,
+  CheckCircle2,
   File,
   FileText,
   Image,
-  Upload,
-  RefreshCw,
   Paperclip,
+  RefreshCw,
   Trash2,
-  CheckCircle2,
-  AlertCircle,
+  Upload,
 } from "lucide-react";
 
 import {
@@ -20,6 +20,11 @@ import {
   uploadOfferingAttachments,
   type OfferingAttachment,
 } from "../../api/offeringAttachmentApi";
+
+/*
+ * مدارک/پیوست‌های عرضه — بازطراحی با کلاس‌های دیزاین‌سیستم «تالار حراج» (talar.css)
+ * منطق بارگذاری، حذف و آپلود فایل‌ها بدون تغییر حفظ شده است.
+ */
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 
@@ -150,17 +155,21 @@ export default function OfferingAttachmentsPage() {
     }
   }
 
-  // تبدیل حجم فایل به فرمت خوانا
+  // تبدیل حجم فایل به فرمت خوانا (اعداد فارسی)
   function formatFileSize(bytes: number): string {
     if (bytes < 1024) {
-      return `${bytes} بایت`;
+      return `${bytes.toLocaleString("fa-IR")} بایت`;
     }
 
     if (bytes < 1024 * 1024) {
-      return `${(bytes / 1024).toFixed(1)} کیلوبایت`;
+      return `${(bytes / 1024).toLocaleString("fa-IR", {
+        maximumFractionDigits: 1,
+      })} کیلوبایت`;
     }
 
-    return `${(bytes / (1024 * 1024)).toFixed(2)} مگابایت`;
+    return `${(bytes / (1024 * 1024)).toLocaleString("fa-IR", {
+      maximumFractionDigits: 2,
+    })} مگابایت`;
   }
 
   // نمایش تاریخ
@@ -185,268 +194,467 @@ export default function OfferingAttachmentsPage() {
     const extension = fileName.split(".").pop()?.toLowerCase();
 
     if (["jpg", "jpeg", "png", "gif", "webp"].includes(extension ?? "")) {
-      return <Image className="w-6 h-6 text-green-600 shrink-0" />;
+      return <Image className="ic" style={{ color: "var(--green)" }} />;
     }
 
     if (extension === "pdf") {
-      return <FileText className="w-6 h-6 text-red-600 shrink-0" />;
+      return <FileText className="ic" style={{ color: "var(--red)" }} />;
     }
 
-    return <File className="w-6 h-6 text-blue-600 shrink-0" />;
+    return <File className="ic" style={{ color: "var(--blue)" }} />;
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-8" dir="rtl">
-      <div className="max-w-5xl mx-auto space-y-6">
-        {/* عنوان صفحه */}
+    <div className="page">
+      {/* ================= سرصفحه ================= */}
 
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-800">
-              جزئیات پیوست‌های عرضه
-            </h1>
+      <div className="page-head">
+        <div>
+          <h1>جزئیات پیوست‌های عرضه</h1>
 
-            <p className="text-sm text-gray-500 mt-2">
-              مشاهده و مدیریت فایل‌های پیوست این عرضه
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 transition"
-          >
-            <ArrowRight size={18} />
-            بازگشت
-          </button>
+          <p>مشاهده و مدیریت فایل‌های پیوست این عرضه</p>
         </div>
 
-        {/* بخش پیوست‌های ثبت‌شده */}
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="btn btn-ghost"
+          style={{ marginInlineStart: "auto" }}
+        >
+          <ArrowRight className="ic" />
+          بازگشت
+        </button>
+      </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-          <div className="flex items-center justify-between mb-5">
-            <div className="flex items-center gap-2">
-              <Paperclip className="text-blue-600" />
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 16,
+          maxWidth: 900,
+        }}
+      >
+        {/* ================= پیوست‌های ثبت‌شده ================= */}
 
-              <h2 className="font-bold text-gray-800">پیوست‌های ثبت‌شده</h2>
+        <section className="panel">
+          <div className="panel-head">
+            <Paperclip className="ic" />
 
-              <span className="bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded-full">
-                {attachments.length}
-              </span>
-            </div>
+            <h2>پیوست‌های ثبت‌شده</h2>
+
+            <span className="status-tag st-fill">
+              <i></i>
+              {attachments.length.toLocaleString("fa-IR")} فایل
+            </span>
 
             <button
               type="button"
               onClick={() => void loadAttachments()}
               disabled={loading}
-              className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-800 disabled:opacity-50"
+              className="btn btn-ghost"
+              style={{ marginInlineStart: "auto", padding: "7px 13px", fontSize: 11.5 }}
             >
-              <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+              <RefreshCw
+                className="ic-sm"
+                style={{
+                  animation: loading ? "spin 0.9s linear infinite" : undefined,
+                }}
+              />
               بروزرسانی
             </button>
           </div>
 
-          {loading ? (
-            <div className="py-12 text-center text-gray-500">
-              <RefreshCw
-                size={28}
-                className="animate-spin mx-auto mb-3 text-blue-500"
-              />
-              در حال دریافت پیوست‌ها...
-            </div>
-          ) : loadError ? (
-            <div className="py-10 text-center">
-              <AlertCircle size={36} className="mx-auto mb-3 text-red-500" />
+          {/* بارگذاری */}
 
-              <p className="text-red-500">{loadError}</p>
+          {loading && (
+            <div style={{ padding: "46px 0", textAlign: "center" }}>
+              <div
+                className="spin"
+                style={{
+                  width: 34,
+                  height: 34,
+                  margin: "0 auto",
+                  borderRadius: "50%",
+                  border: "3.5px solid var(--line)",
+                  borderTopColor: "var(--orange)",
+                  animation: "spin 0.9s linear infinite",
+                }}
+              />
+
+              <p
+                style={{
+                  marginTop: 14,
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  color: "var(--ink2)",
+                }}
+              >
+                در حال دریافت پیوست‌ها...
+              </p>
+            </div>
+          )}
+
+          {/* خطا */}
+
+          {!loading && loadError && (
+            <div
+              style={{
+                padding: "34px 18px",
+                textAlign: "center",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 6,
+              }}
+            >
+              <div
+                className="auth-error"
+                style={{ maxWidth: 480, textAlign: "start" }}
+              >
+                <AlertCircle className="ic" />
+                <span>{loadError}</span>
+              </div>
 
               <button
                 type="button"
                 onClick={() => void loadAttachments()}
-                className="mt-3 text-blue-600 underline"
+                className="btn btn-ghost"
+                style={{ marginTop: 8 }}
               >
+                <RefreshCw className="ic-sm" />
                 تلاش مجدد
               </button>
             </div>
-          ) : attachments.length === 0 ? (
-            <div className="py-12 text-center">
-              <Paperclip size={42} className="mx-auto text-gray-300 mb-3" />
+          )}
 
-              <p className="text-gray-500">
+          {/* خالی */}
+
+          {!loading && !loadError && attachments.length === 0 && (
+            <div style={{ padding: "46px 0", textAlign: "center" }}>
+              <div
+                style={{
+                  width: 62,
+                  height: 62,
+                  margin: "0 auto",
+                  borderRadius: 18,
+                  background: "var(--navy-soft)",
+                  color: "var(--navy)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Paperclip style={{ width: 26, height: 26 }} />
+              </div>
+
+              <h3
+                style={{
+                  marginTop: 16,
+                  fontSize: 14,
+                  fontWeight: 900,
+                  color: "var(--navy)",
+                }}
+              >
                 هنوز هیچ پیوستی برای این عرضه ثبت نشده است.
-              </p>
+              </h3>
 
-              <p className="text-xs text-gray-400 mt-2">
+              <p style={{ marginTop: 6, fontSize: 12, color: "var(--ink2)" }}>
                 برای افزودن فایل از بخش پایین استفاده کنید.
               </p>
             </div>
-          ) : (
-            <div className="space-y-3">
-              {attachments.map((attachment) => (
-                <div
-                  key={attachment.id}
-                  className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    {getFileIcon(attachment.fileName)}
+          )}
 
-                    <div className="min-w-0">
-                      <p className="font-medium text-gray-800 truncate">
-                        {attachment.fileName}
-                      </p>
+          {/* جدول پیوست‌ها */}
 
-                      <p className="text-xs text-gray-500 mt-1">
+          {!loading && !loadError && attachments.length > 0 && (
+            <div className="tbl-wrap">
+              <table className="tbl" style={{ minWidth: 640 }}>
+                <thead>
+                  <tr>
+                    <th>نام فایل</th>
+                    <th>حجم</th>
+                    <th>تاریخ بارگذاری</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {attachments.map((attachment) => (
+                    <tr key={attachment.id}>
+                      <td>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 10,
+                            minWidth: 220,
+                          }}
+                        >
+                          {getFileIcon(attachment.fileName)}
+
+                          <b style={{ fontSize: 12.8, color: "var(--ink)" }}>
+                            {attachment.fileName}
+                          </b>
+                        </div>
+                      </td>
+
+                      <td
+                        className="num"
+                        style={{ fontSize: 12, color: "var(--ink2)", whiteSpace: "nowrap" }}
+                      >
                         {formatFileSize(attachment.fileSize)}
-                      </p>
-                    </div>
-                  </div>
+                      </td>
 
-                  <div className="text-right sm:text-left text-xs text-gray-500 whitespace-nowrap">
-                    {formatDate(attachment.uploadedAt)}
-                  </div>
-                </div>
-              ))}
+                      <td
+                        className="num"
+                        style={{
+                          fontSize: 12,
+                          color: "var(--ink2)",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {formatDate(attachment.uploadedAt)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
-        </div>
+        </section>
 
-        {/* بخش افزودن پیوست */}
+        {/* ================= افزودن پیوست ================= */}
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-          <div className="flex items-center gap-2 mb-5">
-            <Upload className="text-blue-600" />
-
-            <h2 className="font-bold text-gray-800">افزودن پیوست جدید</h2>
+        <section className="card">
+          <div className="card-h">
+            <Upload className="ic" />
+            افزودن پیوست جدید
           </div>
 
-          {/* انتخاب فایل */}
-
-          <label
-            htmlFor="attachment-input"
-            className={`flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-8 transition
-              ${
-                uploading
-                  ? "border-gray-200 bg-gray-50 cursor-not-allowed"
-                  : "border-gray-300 cursor-pointer hover:border-blue-500 hover:bg-blue-50"
-              }`}
+          <div
+            className="card-b"
+            style={{ display: "flex", flexDirection: "column", gap: 16 }}
           >
-            <Upload size={36} className="text-blue-500 mb-3" />
+            {/* انتخاب فایل */}
 
-            <span className="font-medium text-gray-700">
-              برای انتخاب فایل کلیک کنید
-            </span>
+            <label
+              htmlFor="attachment-input"
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 4,
+                border: "2px dashed var(--orange-line)",
+                background: "var(--orange-soft)",
+                borderRadius: "var(--r-md)",
+                padding: "26px 18px",
+                textAlign: "center",
+                cursor: uploading ? "not-allowed" : "pointer",
+                opacity: uploading ? 0.6 : 1,
+              }}
+            >
+              <Upload
+                className="ic-lg"
+                style={{ color: "var(--orange-deep)" }}
+              />
 
-            <span className="text-sm text-gray-500 mt-2 text-center">
-              امکان انتخاب چند فایل وجود دارد.
-            </span>
+              <span
+                style={{ fontSize: 13, fontWeight: 800, color: "var(--navy)" }}
+              >
+                برای انتخاب فایل کلیک کنید
+              </span>
 
-            <span className="text-xs text-gray-400 mt-1">
-              حداکثر حجم هر فایل ۲۰ مگابایت است.
-            </span>
+              <span style={{ fontSize: 12, color: "var(--ink2)" }}>
+                امکان انتخاب چند فایل وجود دارد.
+              </span>
 
-            <input
-              id="attachment-input"
-              type="file"
-              multiple
-              disabled={uploading}
-              className="hidden"
-              onChange={handleFileChange}
-            />
-          </label>
+              <span style={{ fontSize: 10.8, color: "var(--ink3)" }}>
+                حداکثر حجم هر فایل ۲۰ مگابایت است.
+              </span>
 
-          {/* فایل‌های انتخاب‌شده */}
+              <input
+                id="attachment-input"
+                type="file"
+                multiple
+                disabled={uploading}
+                className="hidden"
+                onChange={handleFileChange}
+              />
+            </label>
 
-          {selectedFiles.length > 0 && (
-            <div className="mt-5">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="font-medium text-gray-700">
-                  فایل‌های آماده بارگذاری ({selectedFiles.length})
-                </h3>
+            {/* فایل‌های انتخاب‌شده */}
 
-                <button
-                  type="button"
-                  onClick={clearSelectedFiles}
-                  disabled={uploading}
-                  className="text-xs text-red-500 hover:text-red-700 disabled:opacity-50"
+            {selectedFiles.length > 0 && (
+              <div>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 10,
+                    marginBottom: 10,
+                  }}
                 >
-                  حذف همه
-                </button>
-              </div>
-
-              <div className="space-y-3">
-                {selectedFiles.map((file, index) => (
-                  <div
-                    key={`${file.name}-${index}`}
-                    className="flex items-center justify-between gap-3 p-3 bg-gray-50 border border-gray-200 rounded-lg"
+                  <h3
+                    style={{
+                      margin: 0,
+                      fontSize: 12.5,
+                      fontWeight: 800,
+                      color: "var(--ink)",
+                    }}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      {getFileIcon(file.name)}
+                    فایل‌های آماده بارگذاری (
+                    <span className="num">
+                      {selectedFiles.length.toLocaleString("fa-IR")}
+                    </span>
+                    )
+                  </h3>
 
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-gray-800 truncate">
-                          {file.name}
-                        </p>
+                  <button
+                    type="button"
+                    onClick={clearSelectedFiles}
+                    disabled={uploading}
+                    style={{
+                      fontSize: 11.5,
+                      fontWeight: 700,
+                      color: "var(--red)",
+                      cursor: uploading ? "not-allowed" : "pointer",
+                      opacity: uploading ? 0.5 : 1,
+                    }}
+                  >
+                    حذف همه
+                  </button>
+                </div>
 
-                        <p className="text-xs text-gray-500 mt-1">
-                          {formatFileSize(file.size)}
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => removeSelectedFile(index)}
-                      disabled={uploading}
-                      className="text-red-500 hover:text-red-700 disabled:opacity-50"
-                      title="حذف از لیست"
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 8,
+                  }}
+                >
+                  {selectedFiles.map((file, index) => (
+                    <div
+                      key={`${file.name}-${index}`}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 12,
+                        padding: "10px 12px",
+                        background: "var(--bg)",
+                        border: "1px solid var(--line-2)",
+                        borderRadius: "var(--r-md)",
+                      }}
                     >
-                      <Trash2 size={18} />
-                    </button>
-                  </div>
-                ))}
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 10,
+                          minWidth: 0,
+                        }}
+                      >
+                        {getFileIcon(file.name)}
+
+                        <div style={{ minWidth: 0 }}>
+                          <p
+                            style={{
+                              margin: 0,
+                              fontSize: 12.5,
+                              fontWeight: 700,
+                              color: "var(--ink)",
+                              overflowWrap: "anywhere",
+                            }}
+                          >
+                            {file.name}
+                          </p>
+
+                          <p
+                            className="num"
+                            style={{
+                              margin: 0,
+                              marginTop: 2,
+                              fontSize: 10.8,
+                              color: "var(--ink3)",
+                            }}
+                          >
+                            {formatFileSize(file.size)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => removeSelectedFile(index)}
+                        disabled={uploading}
+                        title="حذف از لیست"
+                        style={{
+                          color: "var(--red)",
+                          opacity: uploading ? 0.5 : 1,
+                          cursor: uploading ? "not-allowed" : "pointer",
+                          flex: "none",
+                          display: "flex",
+                        }}
+                      >
+                        <Trash2 className="ic" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
-
-          {/* خطای آپلود */}
-
-          {uploadError && (
-            <div className="mt-4 flex items-center gap-2 p-3 rounded-lg bg-red-50 text-red-600 text-sm">
-              <AlertCircle size={18} className="shrink-0" />
-              {uploadError}
-            </div>
-          )}
-
-          {/* پیام موفقیت */}
-
-          {success && (
-            <div className="mt-4 flex items-center gap-2 p-3 rounded-lg bg-green-50 text-green-700 text-sm">
-              <CheckCircle2 size={18} className="shrink-0" />
-              {success}
-            </div>
-          )}
-
-          {/* دکمه آپلود */}
-
-          <button
-            type="button"
-            onClick={() => void handleUpload()}
-            disabled={uploading || selectedFiles.length === 0 || !id}
-            className="mt-5 w-full flex items-center justify-center gap-2 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition disabled:bg-gray-300 disabled:cursor-not-allowed"
-          >
-            {uploading ? (
-              <>
-                <RefreshCw size={18} className="animate-spin" />
-                در حال بارگذاری...
-              </>
-            ) : (
-              <>
-                <Upload size={18} />
-                بارگذاری پیوست‌ها
-              </>
             )}
-          </button>
-        </div>
+
+            {/* خطای آپلود */}
+
+            {uploadError && (
+              <div role="alert" className="auth-error">
+                <AlertCircle className="ic" />
+                <span>{uploadError}</span>
+              </div>
+            )}
+
+            {/* پیام موفقیت */}
+
+            {success && (
+              <div role="status" className="auth-ok">
+                <CheckCircle2 className="ic" />
+                <span>{success}</span>
+              </div>
+            )}
+
+            {/* دکمه آپلود */}
+
+            <button
+              type="button"
+              onClick={() => void handleUpload()}
+              disabled={uploading || selectedFiles.length === 0 || !id}
+              className="btn btn-primary"
+              style={{
+                width: "100%",
+                justifyContent: "center",
+                padding: 12,
+                fontSize: 13.5,
+                borderRadius: 13,
+              }}
+            >
+              {uploading ? (
+                <>
+                  <RefreshCw
+                    className="ic"
+                    style={{ animation: "spin 0.9s linear infinite" }}
+                  />
+                  در حال بارگذاری...
+                </>
+              ) : (
+                <>
+                  <Upload className="ic" />
+                  بارگذاری پیوست‌ها
+                </>
+              )}
+            </button>
+          </div>
+        </section>
       </div>
     </div>
   );

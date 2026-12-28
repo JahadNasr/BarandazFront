@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
   getCustomerProfile,
   type CustomerProfile,
 } from "../../api/customerProfileApi";
+import { BadgeCheck, Clock, User } from "lucide-react";
 
 export default function CustomerProfilePage() {
-  const navigate = useNavigate();
-
   const [profile, setProfile] = useState<CustomerProfile | null>(null);
 
   const [loading, setLoading] = useState(true);
@@ -70,19 +68,20 @@ export default function CustomerProfilePage() {
     }
   };
 
+  /* کلاس تگ وضعیت مطابق دیزاین‌سیستم تالار — فقط ظاهر، منطق وضعیت‌ها دست‌نخورده است */
   const getStatusClass = (status: string) => {
     switch (status?.toLowerCase()) {
       case "approved":
-        return "bg-green-100 text-green-700";
+        return "st-open";
 
       case "pending":
-        return "bg-yellow-100 text-yellow-700";
+        return "st-fill";
 
       case "inactive":
-        return "bg-red-100 text-red-700";
+        return "st-done";
 
       default:
-        return "bg-neutral-100 text-neutral-600";
+        return "st-done";
     }
   };
 
@@ -112,227 +111,253 @@ export default function CustomerProfilePage() {
     return `${nationalCode.substring(0, 3)}****${nationalCode.substring(7)}`;
   };
 
-  if (loading) {
-    return (
-      <main
-        dir="rtl"
-        className="min-h-screen bg-[#F6F6F9] p-5 sm:p-8"
-        style={{
-          fontFamily: "var(--font-fa)",
-        }}
-      >
-        <div className="mx-auto max-w-6xl">
-          <div className="animate-pulse">
-            <div className="h-8 w-48 rounded-lg bg-neutral-200" />
-            <div className="mt-3 h-4 w-72 rounded-lg bg-neutral-200" />
-
-            <div className="mt-8 grid gap-6 lg:grid-cols-3">
-              <div className="h-64 rounded-3xl bg-white" />
-              <div className="h-64 rounded-3xl bg-white lg:col-span-2" />
-            </div>
-          </div>
-        </div>
-      </main>
-    );
-  }
-
   return (
-    <main
-      dir="rtl"
-      className="min-h-screen bg-[#F6F6F9] text-[#2F2F38]"
-      style={{
-        fontFamily: "var(--font-fa)",
-      }}
-    >
-      <div className="mx-auto max-w-6xl p-5 sm:p-8 lg:p-10">
-        {/* Header */}
-        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-sm font-bold text-[#C77700]">حساب کاربری</p>
+    <div className="page">
+      {/* ================= سرصفحه ================= */}
 
-            <h1 className="mt-2 text-3xl font-black">پروفایل من</h1>
+      <div className="page-head">
+        <div>
+          <h1>پروفایل من</h1>
 
-            <p className="mt-2 text-sm text-neutral-500">
-              اطلاعات حساب و وضعیت کاربری خود را مشاهده کنید.
+          <p>اطلاعات حساب و وضعیت کاربری خود را مشاهده کنید.</p>
+        </div>
+      </div>
+
+      {/* خطا */}
+
+      {error && (
+        <div
+          role="alert"
+          className="auth-error"
+          style={{ marginBottom: 16, background: "var(--red-soft)" }}
+        >
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* Loading */}
+
+      {loading && (
+        <div
+          style={{
+            minHeight: 420,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <div style={{ textAlign: "center" }}>
+            <div
+              style={{
+                width: 38,
+                height: 38,
+                margin: "0 auto",
+                borderRadius: "50%",
+                border: "3.5px solid var(--line)",
+                borderTopColor: "var(--orange)",
+                animation: "spin 0.9s linear infinite",
+              }}
+            />
+
+            <p
+              style={{
+                marginTop: 14,
+                fontSize: 12.5,
+                fontWeight: 700,
+                color: "var(--ink2)",
+              }}
+            >
+              در حال دریافت اطلاعات...
             </p>
           </div>
-
-          <button
-            type="button"
-            onClick={() => navigate("/seller/dashboard")}
-            className="rounded-xl bg-white px-5 py-3 text-sm font-bold shadow-sm transition hover:bg-neutral-100"
-          >
-            ← بازگشت به داشبورد
-          </button>
         </div>
+      )}
 
-        {/* Error */}
-        {error && (
-          <div
-            role="alert"
-            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm leading-7 text-red-700"
+      {/* ================= محتوای پروفایل ================= */}
+
+      {!loading && !error && profile && (
+        <div
+          style={{ display: "flex", flexDirection: "column", gap: 16 }}
+        >
+          {/* کارت معرفی — سرمه‌ای مطابق طرح مصوب */}
+
+          <section
+            style={{
+              background: "var(--navy)",
+              borderRadius: "var(--r-lg)",
+              padding: "22px 26px",
+              color: "#fff",
+              boxShadow: "0 10px 26px rgba(46,49,89,.28)",
+              display: "flex",
+              alignItems: "center",
+              gap: 18,
+              flexWrap: "wrap",
+            }}
           >
-            {error}
-          </div>
-        )}
+            <div
+              style={{
+                width: 64,
+                height: 64,
+                borderRadius: 18,
+                background:
+                  "linear-gradient(145deg,var(--orange),var(--orange-deep))",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 24,
+                fontWeight: 900,
+                color: "#fff",
+                flex: "none",
+                boxShadow: "0 6px 16px rgba(255,152,40,.4)",
+              }}
+            >
+              {profile.name?.charAt(0) ?? "ک"}
+            </div>
 
-        {profile && (
-          <>
-            {/* Profile summary */}
-            <section className="mb-6 overflow-hidden rounded-3xl border border-[#E9E9EF] bg-white shadow-sm">
-              <div className="h-2 bg-[#FF9828]" />
+            <div style={{ flex: 1, minWidth: 200 }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  flexWrap: "wrap",
+                }}
+              >
+                <h2 style={{ fontSize: 19, fontWeight: 900 }}>
+                  {profile.name} {profile.lastName}
+                </h2>
 
-              <div className="p-6 sm:p-8">
-                <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-                  <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-[#2F2F38] text-2xl font-black text-[#FF9828]">
-                    {profile.name?.charAt(0) ?? "ک"}
-                  </div>
+                <span
+                  className={`status-tag ${getStatusClass(profile.status)}`}
+                  style={{ fontSize: 12 }}
+                >
+                  <i></i>
+                  {getStatusText(profile.status)}
+                </span>
+              </div>
 
-                  <div className="flex-1">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <h2 className="text-2xl font-black">
-                        {profile.name} {profile.lastName}
-                      </h2>
+              <p
+                style={{
+                  marginTop: 4,
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  color: "#C9CBE2",
+                }}
+              >
+                {getRoleText(profile.role)}
+              </p>
+            </div>
+          </section>
 
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-bold ${getStatusClass(
-                          profile.status,
-                        )}`}
-                      >
-                        {getStatusText(profile.status)}
-                      </span>
-                    </div>
+          <div className="layout">
+            {/* اطلاعات شخصی */}
 
-                    <p className="mt-2 text-sm text-neutral-500">
-                      {getRoleText(profile.role)}
-                    </p>
-                  </div>
+            <section className="panel">
+              <div className="panel-head">
+                <User className="ic" />
+                <h2>اطلاعات شخصی</h2>
+
+                <span style={{ fontSize: 11, color: "var(--ink3)" }}>
+                  اطلاعات ثبت‌شده در حساب کاربری
+                </span>
+              </div>
+
+              <div className="card-b">
+                <div className="kv">
+                  <span>نام</span>
+                  <b>{profile.name || "-"}</b>
+                </div>
+
+                <div className="kv">
+                  <span>نام خانوادگی</span>
+                  <b>{profile.lastName || "-"}</b>
+                </div>
+
+                <div className="kv">
+                  <span>کد ملی</span>
+                  <b dir="ltr">{maskNationalCode(profile.nationalCode)}</b>
+                </div>
+
+                <div className="kv">
+                  <span>ایمیل</span>
+                  <b dir="ltr" style={{ overflowWrap: "anywhere" }}>
+                    {profile.email ?? "ثبت نشده"}
+                  </b>
+                </div>
+
+                <div className="kv">
+                  <span>نقش</span>
+                  <b>{getRoleText(profile.role)}</b>
+                </div>
+
+                <div className="kv">
+                  <span>تاریخ ثبت‌نام</span>
+                  <b>{formatDate(profile.createdAt)}</b>
                 </div>
               </div>
             </section>
 
-            {/* Main grid */}
-            <div className="grid gap-6 lg:grid-cols-3">
-              {/* Personal information */}
-              <section className="rounded-3xl border border-[#E9E9EF] bg-white p-6 shadow-sm lg:col-span-2">
-                <div className="mb-6">
-                  <h3 className="text-lg font-black">اطلاعات شخصی</h3>
+            {/* ستون کناری */}
 
-                  <p className="mt-1 text-xs text-neutral-500">
-                    اطلاعات ثبت‌شده در حساب کاربری
-                  </p>
+            <aside className="aside">
+              {/* وضعیت حساب */}
+
+              <div className="card">
+                <div className="card-h">
+                  <BadgeCheck className="ic" />
+                  وضعیت حساب
                 </div>
 
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <InfoItem label="نام" value={profile.name} />
+                <div className="card-b">
+                  <span
+                    className={`status-tag ${getStatusClass(profile.status)}`}
+                    style={{ fontSize: 12.5 }}
+                  >
+                    <i></i>
+                    {getStatusText(profile.status)}
+                  </span>
 
-                  <InfoItem label="نام خانوادگی" value={profile.lastName} />
-
-                  <InfoItem
-                    label="کد ملی"
-                    value={maskNationalCode(profile.nationalCode)}
-                    ltr
-                  />
-
-                  <InfoItem
-                    label="ایمیل"
-                    value={profile.email ?? "ثبت نشده"}
-                    ltr
-                  />
-
-                  <InfoItem label="نقش" value={getRoleText(profile.role)} />
-
-                  <InfoItem
-                    label="تاریخ ثبت‌نام"
-                    value={formatDate(profile.createdAt)}
-                  />
-                </div>
-              </section>
-
-              {/* Account status */}
-              <section className="rounded-3xl border border-[#E9E9EF] bg-white p-6 shadow-sm">
-                <div className="mb-6">
-                  <h3 className="text-lg font-black">وضعیت حساب</h3>
-
-                  <p className="mt-1 text-xs text-neutral-500">
+                  <span
+                    style={{
+                      display: "block",
+                      marginTop: 10,
+                      fontSize: 11,
+                      color: "var(--ink3)",
+                    }}
+                  >
                     وضعیت فعال‌سازی امکانات حساب
-                  </p>
+                  </span>
+
+                  <div className="card-note">
+                    <BadgeCheck className="ic" />
+                    <span>
+                      {profile.status?.toLowerCase() === "approved"
+                        ? "حساب شما تأیید شده و امکان استفاده از همه امکانات تالار را دارید."
+                        : "برای فعال شدن کامل امکانات حساب، منتظر تأیید کارشناسان بمانید."}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* تاریخچه وضعیت حساب */}
+
+              <div className="card">
+                <div className="card-h">
+                  <Clock className="ic" />
+                  تاریخچه وضعیت حساب
                 </div>
 
-                <div className="space-y-4">
-                  <StatusRow
-                    title="وضعیت حساب"
-                    value={getStatusText(profile.status)}
-                    active={profile.status?.toLowerCase() === "approved"}
-                  />
+                <div className="card-b">
+                  <div className="kv">
+                    <span>تاریخ ثبت‌نام</span>
+                    <b>{formatDate(profile.createdAt)}</b>
+                  </div>
                 </div>
-              </section>
-              {/* Approval dates */}
-              <section className="rounded-3xl border border-[#E9E9EF] bg-white p-6 shadow-sm lg:col-span-3">
-                <h3 className="mb-6 text-lg font-black">تاریخچه وضعیت حساب</h3>
-
-                <div className="grid gap-5 sm:grid-cols-3">
-                  <InfoItem
-                    label="تاریخ ثبت‌نام"
-                    value={formatDate(profile.createdAt)}
-                  />
-                </div>
-              </section>
-            </div>
-          </>
-        )}
-      </div>
-    </main>
-  );
-}
-
-function InfoItem({
-  label,
-  value,
-  ltr = false,
-}: {
-  label: string;
-  value: string;
-  ltr?: boolean;
-}) {
-  return (
-    <div className="rounded-2xl bg-[#FAFAFC] p-4">
-      <p className="text-xs font-bold text-neutral-400">{label}</p>
-
-      <p
-        dir={ltr ? "ltr" : "rtl"}
-        className={`mt-2 break-words text-sm font-bold text-neutral-800 ${
-          ltr ? "text-right" : ""
-        }`}
-      >
-        {value}
-      </p>
-    </div>
-  );
-}
-
-function StatusRow({
-  title,
-  value,
-  active,
-}: {
-  title: string;
-  value: string;
-  active: boolean;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#FAFAFC] p-4">
-      <span className="text-sm font-bold text-neutral-700">{title}</span>
-
-      <span
-        className={`rounded-full px-3 py-1 text-xs font-bold ${
-          active
-            ? "bg-green-100 text-green-700"
-            : "bg-neutral-100 text-neutral-500"
-        }`}
-      >
-        {value}
-      </span>
+              </div>
+            </aside>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
