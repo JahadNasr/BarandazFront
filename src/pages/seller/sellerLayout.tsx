@@ -8,6 +8,7 @@ import {
   ClipboardList,
   Edit3,
   Plus,
+  ShoppingBag,
   Wallet,
 } from "lucide-react";
 
@@ -41,6 +42,11 @@ const menuItems = [
     title: "ثبت عرضه جدید",
     icon: Plus,
     path: "/seller/offerings/create",
+  },
+  {
+    title: "خریدهای من",
+    icon: ShoppingBag,
+    path: "/seller/purchases",
   },
   {
     title: "کیف پول",

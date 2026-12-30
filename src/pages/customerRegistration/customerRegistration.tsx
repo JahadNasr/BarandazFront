@@ -103,6 +103,12 @@ export default function CustomerRegistration() {
 
       setSuccess("اطلاعات شما با موفقیت ثبت شد.");
 
+      /*
+       * نقش کاربر را هم به‌روز می‌کنیم تا UI بتواند مسیر درست را
+       * نشان دهد (مثل هدر تابلو و داشبورد).
+       */
+      localStorage.setItem("userRole", "Customer");
+
       navigate("/seller/dashboard", {
         replace: true,
         state: {

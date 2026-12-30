@@ -219,7 +219,11 @@ export async function disconnectBroker(
   offeringId: string,
   brokerId: string,
 ): Promise<void> {
+  const userId = localStorage.getItem("userId") ?? "";
+
   await api.post(`/Offerings/${offeringId}/disconnect-broker`, {
+    userId,
+    offeringId,
     brokerId,
   });
 }

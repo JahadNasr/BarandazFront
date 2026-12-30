@@ -9,12 +9,15 @@ export interface RegisterBrokerRequest {
   fatherName: string;
   nationalCode: string;
   phoneNumber: string;
-  landlinePhone: string;
+  landlinePhone: string | null;
   brokerProvince: string;
   brokerCity: string;
   brokerAddress: string;
   status: BrokerNaturalStatus;
   bornDate: string;
+  companyName?: string | null;
+  companyRegisterNumber?: string | null;
+  companyNationalId?: string | null;
 }
 
 export const registerBroker = async (

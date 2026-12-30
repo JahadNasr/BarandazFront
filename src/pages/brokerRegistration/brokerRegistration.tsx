@@ -1,15 +1,22 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { BriefcaseBusiness, Gavel, ShieldCheck } from "lucide-react";
+import { BriefcaseBusiness, Building2, Gavel, ShieldCheck } from "lucide-react";
 import {
   registerBroker,
   type BrokerNaturalStatus,
 } from "../../api/brokerRegistration";
+import { getProvinces, getCities } from "../../api/locationsApi";
+import JalaliDatePicker from "../../components/JalaliDatePicker";
 
 /*
- * ثبت‌نام کارگزار — بازطراحی با کلاس‌های دیزاین‌سیستم «تالار حراج» (talar.css)
- * زبان بصری یکسان با صفحات ورود و تأیید کد (auth-*).
- * منطق ثبت‌نام بدون تغییر حفظ شده است.
+ * ثبت‌نام کارگزار — دیزاین‌سیستم «تالار حراج» (talar.css)
+ *
+ * ویژگی‌ها:
+ * - تاریخ تولد با تقویم شمسی (JalaliDatePicker) و ارسال ISO میلادی به بک‌اند
+ * - استان و شهر به‌صورت انتخابی از دیتابیس (GET /Locations)
+ * - فیلدهای شخص حقوقی (نام شرکت، شماره ثبت، شناسه ملی) فقط با انتخاب «حقوقی»
+ * - تلفن ثابت اختیاری
+ * - بعد از ثبت موفق به مسیر درست (/broker) هدایت می‌شود
  */
 
 export default function BrokerRegistration() {
@@ -21,11 +28,21 @@ export default function BrokerRegistration() {
   const [nationalCode, setNationalCode] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [landlinePhone, setLandlinePhone] = useState("");
-  const [brokerProvince, setBrokerProvince] = useState("");
-  const [brokerCity, setBrokerCity] = useState("");
+  const [provinceId, setProvinceId] = useState<number | "">("");
+  const [cityId, setCityId] = useState<number | "">("");
   const [brokerAddress, setBrokerAddress] = useState("");
   const [status, setStatus] = useState<BrokerNaturalStatus>(1);
   const [bornDate, setBornDate] = useState("");
+
+  /* فیلدهای شخص حقوقی */
+  const [companyName, setCompanyName] = useState("");
+  const [companyRegisterNumber, setCompanyRegisterNumber] = useState("");
+  const [companyNationalId, setCompanyNationalId] = useState("");
+
+  /* داده‌های مکان */
+  const [provinces, setProvinces] = useState<{ id: number; name: string }[]>([]);
+  const [cities, setCities] = useState<{ id: number; name: string }[]>([]);
+  const [locationsLoading, setLocationsLoading] = useState(true);
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -37,19 +54,51 @@ export default function BrokerRegistration() {
     }
   };
 
+  /* بارگذاری استان‌ها */
+  useEffect(() => {
+    const load = async () => {
+      try {
+        setLocationsLoading(true);
+        const data = await getProvinces();
+        setProvinces(data);
+      } catch (err) {
+        console.error("Loading provinces failed:", err);
+      } finally {
+        setLocationsLoading(false);
+      }
+    };
+
+    load();
+  }, []);
+
+  /* بارگذاری شهرهای استان انتخابی */
+  useEffect(() => {
+    const load = async () => {
+      if (provinceId === "") {
+        setCities([]);
+        return;
+      }
+
+      try {
+        const data = await getCities(Number(provinceId));
+        setCities(data);
+      } catch (err) {
+        console.error("Loading cities failed:", err);
+        setCities([]);
+      }
+    };
+
+    load();
+  }, [provinceId]);
+
+  const isLegal = status === 2;
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     setError("");
     setSuccess("");
 
-    /*
-     * UserId را از localStorage می‌گیریم.
-     *
-     * مهم:
-     * UserId پروژه بزرگ‌تر از محدوده امن JavaScript است،
-     * بنابراین آن را به number تبدیل نمی‌کنیم.
-     */
     const userId = localStorage.getItem("userId");
 
     if (!userId) {
@@ -66,7 +115,7 @@ export default function BrokerRegistration() {
       return;
     }
 
-    if (!fatherName.trim()) {
+    if (!fatherName.trim() && !isLegal) {
       setError("نام پدر را وارد کنید.");
       return;
     }
@@ -81,15 +130,25 @@ export default function BrokerRegistration() {
       return;
     }
 
-    if (!brokerProvince.trim()) {
-      setError("استان را وارد کنید.");
+    if (landlinePhone.trim() && !/^0\d{9,10}$/.test(landlinePhone.trim())) {
+      setError("تلفن ثابت معتبر نیست (مثال: 02112345678).");
       return;
     }
 
-    if (!brokerCity.trim()) {
-      setError("شهر را وارد کنید.");
+    if (provinceId === "") {
+      setError("استان را انتخاب کنید.");
       return;
     }
+
+    if (cityId === "") {
+      setError("شهر را انتخاب کنید.");
+      return;
+    }
+
+    const provinceName =
+      provinces.find((p) => p.id === provinceId)?.name ?? String(provinceId);
+    const cityName =
+      cities.find((c) => c.id === cityId)?.name ?? String(cityId);
 
     if (!brokerAddress.trim()) {
       setError("آدرس را وارد کنید.");
@@ -97,8 +156,26 @@ export default function BrokerRegistration() {
     }
 
     if (!bornDate) {
-      setError("تاریخ تولد را وارد کنید.");
+      setError("تاریخ تولد را انتخاب کنید.");
       return;
+    }
+
+    /* اعتبارسنجی فیلدهای شخص حقوقی */
+    if (isLegal) {
+      if (!companyName.trim()) {
+        setError("نام شرکت را وارد کنید.");
+        return;
+      }
+
+      if (!companyRegisterNumber.trim()) {
+        setError("شماره ثبت شرکت را وارد کنید.");
+        return;
+      }
+
+      if (!companyNationalId.trim()) {
+        setError("شناسه ملی شرکت را وارد کنید.");
+        return;
+      }
     }
 
     setLoading(true);
@@ -108,26 +185,29 @@ export default function BrokerRegistration() {
         userId,
         name: name.trim(),
         lastName: lastName.trim(),
-        fatherName: fatherName.trim(),
+        fatherName: isLegal ? "-" : fatherName.trim(),
         nationalCode,
         phoneNumber,
-        landlinePhone: landlinePhone.trim(),
-        brokerProvince: brokerProvince.trim(),
-        brokerCity: brokerCity.trim(),
+        landlinePhone: landlinePhone.trim() || null,
+        brokerProvince: provinceName,
+        brokerCity: cityName,
         brokerAddress: brokerAddress.trim(),
         status,
         bornDate,
+        companyName: isLegal ? companyName.trim() : null,
+        companyRegisterNumber: isLegal ? companyRegisterNumber.trim() : null,
+        companyNationalId: isLegal ? companyNationalId.trim() : null,
       });
 
       /*
        * بعد از ثبت موفق، نقش کاربر را هم به Broker تغییر می‌دهیم
-       * تا فرانت‌اند وضعیت جدید را داشته باشد.
+       * و به پنل کارگزار (مسیر درست: /broker) هدایت می‌شویم.
        */
       localStorage.setItem("userRole", "Broker");
 
       setSuccess("اطلاعات کارگزاری شما با موفقیت ثبت شد.");
 
-      navigate("/broker/dashboard", {
+      navigate("/broker", {
         replace: true,
         state: {
           brokerRegistered: true,
@@ -170,6 +250,19 @@ export default function BrokerRegistration() {
     }
   }
 
+  const selectStyle: React.CSSProperties = {
+    border: "none",
+    outline: "none",
+    background: "transparent",
+    padding: "13px 14px",
+    fontSize: 14,
+    fontWeight: 700,
+    color: "var(--ink)",
+    width: "100%",
+    cursor: "pointer",
+    fontFamily: "inherit",
+  };
+
   return (
     <main dir="rtl" className="auth-wrap">
       <div className="auth-shell">
@@ -196,243 +289,8 @@ export default function BrokerRegistration() {
             </p>
 
             <form onSubmit={handleSubmit} style={{ marginTop: 20 }}>
-              {/* نام و نام خانوادگی */}
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: 12,
-                }}
-              >
-                <div>
-                  <label className="auth-label">نام</label>
-
-                  <div className="auth-field">
-                    <input
-                      value={name}
-                      onChange={(e) => {
-                        setName(e.target.value);
-                        clearError();
-                      }}
-                      placeholder="نام"
-                      autoComplete="given-name"
-                      maxLength={100}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="auth-label">نام خانوادگی</label>
-
-                  <div className="auth-field">
-                    <input
-                      value={lastName}
-                      onChange={(e) => {
-                        setLastName(e.target.value);
-                        clearError();
-                      }}
-                      placeholder="نام خانوادگی"
-                      autoComplete="family-name"
-                      maxLength={100}
-                      required
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* نام پدر و کد ملی */}
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: 12,
-                  marginTop: 16,
-                }}
-              >
-                <div>
-                  <label className="auth-label">نام پدر</label>
-
-                  <div className="auth-field">
-                    <input
-                      value={fatherName}
-                      onChange={(e) => {
-                        setFatherName(e.target.value);
-                        clearError();
-                      }}
-                      placeholder="نام پدر"
-                      maxLength={100}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="auth-label">کد ملی</label>
-
-                  <div className="auth-field">
-                    <input
-                      value={nationalCode}
-                      onChange={(e) => {
-                        setNationalCode(
-                          e.target.value.replace(/\D/g, "").slice(0, 10),
-                        );
-                        clearError();
-                      }}
-                      placeholder="۱۰ رقم کد ملی"
-                      inputMode="numeric"
-                      maxLength={10}
-                      required
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* تاریخ تولد */}
-              <div style={{ marginTop: 16 }}>
-                <label className="auth-label">تاریخ تولد</label>
-
-                <div className="auth-field">
-                  <input
-                    type="date"
-                    value={bornDate}
-                    onChange={(e) => {
-                      setBornDate(e.target.value);
-                      clearError();
-                    }}
-                    required
-                  />
-                </div>
-              </div>
-
-              {/* موبایل و تلفن ثابت */}
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: 12,
-                  marginTop: 16,
-                }}
-              >
-                <div>
-                  <label className="auth-label">شماره موبایل</label>
-
-                  <div className="auth-field">
-                    <input
-                      value={phoneNumber}
-                      onChange={(e) => {
-                        setPhoneNumber(
-                          e.target.value.replace(/\D/g, "").slice(0, 11),
-                        );
-                        clearError();
-                      }}
-                      placeholder="09123456789"
-                      inputMode="numeric"
-                      maxLength={11}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="auth-label">
-                    تلفن ثابت{" "}
-                    <span style={{ color: "var(--ink3)" }}>(اختیاری)</span>
-                  </label>
-
-                  <div className="auth-field">
-                    <input
-                      value={landlinePhone}
-                      onChange={(e) => {
-                        setLandlinePhone(e.target.value);
-                        clearError();
-                      }}
-                      placeholder="02112345678"
-                      inputMode="tel"
-                      maxLength={20}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* استان و شهر */}
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: 12,
-                  marginTop: 16,
-                }}
-              >
-                <div>
-                  <label className="auth-label">استان</label>
-
-                  <div className="auth-field">
-                    <input
-                      value={brokerProvince}
-                      onChange={(e) => {
-                        setBrokerProvince(e.target.value);
-                        clearError();
-                      }}
-                      placeholder="استان محل فعالیت"
-                      maxLength={100}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="auth-label">شهر</label>
-
-                  <div className="auth-field">
-                    <input
-                      value={brokerCity}
-                      onChange={(e) => {
-                        setBrokerCity(e.target.value);
-                        clearError();
-                      }}
-                      placeholder="شهر محل فعالیت"
-                      maxLength={100}
-                      required
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* آدرس */}
-              <div style={{ marginTop: 16 }}>
-                <label className="auth-label">آدرس محل فعالیت</label>
-
-                <div className="auth-field">
-                  <textarea
-                    value={brokerAddress}
-                    onChange={(e) => {
-                      setBrokerAddress(e.target.value);
-                      clearError();
-                    }}
-                    placeholder="آدرس کامل محل فعالیت"
-                    maxLength={500}
-                    required
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                      border: "none",
-                      outline: "none",
-                      background: "transparent",
-                      padding: "13px 15px",
-                      fontSize: 14,
-                      fontWeight: 700,
-                      color: "var(--ink)",
-                      resize: "none",
-                      minHeight: 84,
-                      textAlign: "right",
-                    }}
-                  />
-                </div>
-              </div>
-
               {/* نوع شخص */}
-              <div style={{ marginTop: 18 }}>
+              <div style={{ marginTop: 4 }}>
                 <label className="auth-label">نوع شخص</label>
 
                 <div
@@ -451,7 +309,7 @@ export default function BrokerRegistration() {
                     {
                       value: 2 as BrokerNaturalStatus,
                       title: "حقوقی",
-                      desc: "ثبت‌نام به‌عنوان شخص حقوقی",
+                      desc: "ثبت‌نام به‌عنوان شخص حقوقی (شرکت)",
                     },
                   ].map((option) => {
                     const active = status === option.value;
@@ -517,6 +375,353 @@ export default function BrokerRegistration() {
                       </label>
                     );
                   })}
+                </div>
+              </div>
+
+              {/* فیلدهای شخص حقوقی */}
+              {isLegal && (
+                <div
+                  style={{
+                    marginTop: 16,
+                    padding: 14,
+                    borderRadius: 12,
+                    border: "1px dashed var(--line2)",
+                    background: "#fffdf9",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 6,
+                      marginBottom: 12,
+                      fontSize: 12.5,
+                      fontWeight: 800,
+                      color: "var(--orange-deep)",
+                    }}
+                  >
+                    <Building2 className="ic" />
+                    اطلاعات شرکت
+                  </div>
+
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "1fr 1fr",
+                      gap: 12,
+                    }}
+                  >
+                    <div>
+                      <label className="auth-label">نام شرکت</label>
+
+                      <div className="auth-field">
+                        <input
+                          value={companyName}
+                          onChange={(e) => {
+                            setCompanyName(e.target.value);
+                            clearError();
+                          }}
+                          placeholder="نام کامل شرکت"
+                          maxLength={150}
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="auth-label">شماره ثبت</label>
+
+                      <div className="auth-field">
+                        <input
+                          value={companyRegisterNumber}
+                          onChange={(e) => {
+                            setCompanyRegisterNumber(
+                              e.target.value.replace(/\D/g, "").slice(0, 20),
+                            );
+                            clearError();
+                          }}
+                          placeholder="شماره ثبت شرکت"
+                          inputMode="numeric"
+                          maxLength={20}
+                          required
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ marginTop: 12 }}>
+                    <label className="auth-label">شناسه ملی</label>
+
+                    <div className="auth-field">
+                      <input
+                        value={companyNationalId}
+                        onChange={(e) => {
+                          setCompanyNationalId(
+                            e.target.value.replace(/\D/g, "").slice(0, 14),
+                          );
+                          clearError();
+                        }}
+                        placeholder="شناسه ملی شرکت"
+                        inputMode="numeric"
+                        maxLength={14}
+                        required
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* نام و نام خانوادگی */}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 12,
+                  marginTop: 16,
+                }}
+              >
+                <div>
+                  <label className="auth-label">نام</label>
+
+                  <div className="auth-field">
+                    <input
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        clearError();
+                      }}
+                      placeholder={isLegal ? "نام مدیرعامل / نماینده" : "نام"}
+                      autoComplete="given-name"
+                      maxLength={100}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="auth-label">نام خانوادگی</label>
+
+                  <div className="auth-field">
+                    <input
+                      value={lastName}
+                      onChange={(e) => {
+                        setLastName(e.target.value);
+                        clearError();
+                      }}
+                      placeholder="نام خانوادگی"
+                      autoComplete="family-name"
+                      maxLength={100}
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* نام پدر و کد ملی */}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 12,
+                  marginTop: 16,
+                }}
+              >
+                <div>
+                  <label className="auth-label">
+                    نام پدر{" "}
+                    {isLegal ? (
+                      <span style={{ color: "var(--ink3)" }}>(برای شخص حقوقی)</span>
+                    ) : null}
+                  </label>
+
+                  <div className="auth-field">
+                    <input
+                      value={fatherName}
+                      onChange={(e) => {
+                        setFatherName(e.target.value);
+                        clearError();
+                      }}
+                      placeholder="نام پدر"
+                      maxLength={100}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="auth-label">کد ملی</label>
+
+                  <div className="auth-field">
+                    <input
+                      value={nationalCode}
+                      onChange={(e) => {
+                        setNationalCode(
+                          e.target.value.replace(/\D/g, "").slice(0, 10),
+                        );
+                        clearError();
+                      }}
+                      placeholder="۱۰ رقم کد ملی"
+                      inputMode="numeric"
+                      maxLength={10}
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* تاریخ تولد — شمسی */}
+              <div style={{ marginTop: 16 }}>
+                <label className="auth-label">تاریخ تولد (شمسی)</label>
+
+                <JalaliDatePicker value={bornDate} onChange={setBornDate} />
+              </div>
+
+              {/* موبایل و تلفن ثابت */}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 12,
+                  marginTop: 16,
+                }}
+              >
+                <div>
+                  <label className="auth-label">شماره موبایل</label>
+
+                  <div className="auth-field">
+                    <input
+                      value={phoneNumber}
+                      onChange={(e) => {
+                        setPhoneNumber(
+                          e.target.value.replace(/\D/g, "").slice(0, 11),
+                        );
+                        clearError();
+                      }}
+                      placeholder="09123456789"
+                      inputMode="numeric"
+                      maxLength={11}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="auth-label">
+                    تلفن ثابت{" "}
+                    <span style={{ color: "var(--ink3)" }}>(اختیاری)</span>
+                  </label>
+
+                  <div className="auth-field">
+                    <input
+                      value={landlinePhone}
+                      onChange={(e) => {
+                        setLandlinePhone(e.target.value);
+                        clearError();
+                      }}
+                      placeholder="02112345678"
+                      inputMode="tel"
+                      maxLength={15}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* استان و شهر — از دیتابیس */}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 12,
+                  marginTop: 16,
+                }}
+              >
+                <div>
+                  <label className="auth-label">استان</label>
+
+                  <div className="auth-field">
+                    <select
+                      value={provinceId}
+                      onChange={(e) => {
+                        setProvinceId(
+                          e.target.value === "" ? "" : Number(e.target.value),
+                        );
+                        setCityId("");
+                        clearError();
+                      }}
+                      style={selectStyle}
+                      required
+                    >
+                      <option value="" disabled>
+                        {locationsLoading ? "در حال دریافت..." : "انتخاب استان"}
+                      </option>
+
+                      {provinces.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="auth-label">شهر</label>
+
+                  <div className="auth-field">
+                    <select
+                      value={cityId}
+                      onChange={(e) => {
+                        setCityId(
+                          e.target.value === "" ? "" : Number(e.target.value),
+                        );
+                        clearError();
+                      }}
+                      style={selectStyle}
+                      disabled={provinceId === ""}
+                      required
+                    >
+                      <option value="" disabled>
+                        {provinceId === "" ? "اول استان را انتخاب کنید" : "انتخاب شهر"}
+                      </option>
+
+                      {cities.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* آدرس */}
+              <div style={{ marginTop: 16 }}>
+                <label className="auth-label">آدرس محل فعالیت</label>
+
+                <div className="auth-field">
+                  <textarea
+                    value={brokerAddress}
+                    onChange={(e) => {
+                      setBrokerAddress(e.target.value);
+                      clearError();
+                    }}
+                    placeholder="آدرس کامل محل فعالیت"
+                    maxLength={500}
+                    required
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      border: "none",
+                      outline: "none",
+                      background: "transparent",
+                      padding: "13px 15px",
+                      fontSize: 14,
+                      fontWeight: 700,
+                      color: "var(--ink)",
+                      resize: "none",
+                      minHeight: 84,
+                      textAlign: "right",
+                    }}
+                  />
                 </div>
               </div>
 

@@ -18,6 +18,8 @@ import {
   User,
 } from "lucide-react";
 import { getOfferingById, type OfferingDetail } from "../../api/offeringApi";
+import { getBrokers, type Broker } from "../../api/brokerApi";
+import { createPurchaseRequest } from "../../api/purchaseApi";
 
 /* ------------------------------------------------------------------
  * قالب‌بندی اعداد فارسی
@@ -86,6 +88,13 @@ export default function OfferingDetail() {
   const [done, setDone] = useState(false);
   const [trackingCode, setTrackingCode] = useState("");
   const [quantityError, setQuantityError] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  /* کارگزار خریدار — برای ثبت درخواست خرید (مرحله دوم: تأیید توسط کارگزار) */
+  const [brokers, setBrokers] = useState<Broker[]>([]);
+  const [brokerId, setBrokerId] = useState<string>("");
+  const [brokersLoading, setBrokersLoading] = useState(true);
 
   useEffect(() => {
     let mounted = true;
@@ -122,6 +131,31 @@ export default function OfferingDetail() {
     };
   }, [id]);
 
+  /* بارگذاری لیست کارگزارها برای انتخاب کارگزار خریدار */
+  useEffect(() => {
+    let mounted = true;
+
+    const load = async () => {
+      try {
+        setBrokersLoading(true);
+
+        const data = await getBrokers();
+
+        if (mounted) setBrokers(data);
+      } catch (err) {
+        console.error("Loading brokers failed:", err);
+      } finally {
+        if (mounted) setBrokersLoading(false);
+      }
+    };
+
+    load();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const qty = Number(quantity) || 0;
   const baseAmount = useMemo(
     () => qty * Number(offering?.basePrice ?? 0),
@@ -151,12 +185,56 @@ export default function OfferingDetail() {
     setQuantityError(validateQuantity(Number(value) || 0));
   };
 
-  /* گام دوم: کد رهگیری TH-…-TRK-… (فرمت مصوب طرح) */
-  const confirmPurchase = () => {
-    const random = Math.floor(100000 + Math.random() * 900000);
-    setTrackingCode(offeringCode(id ?? "") + `-TRK-${random}`);
-    setShowConfirm(false);
-    setDone(true);
+  /*
+   * ثبت واقعی درخواست خرید:
+   * مرحله ۱ (اینجا): خریدار مقدار + کارگزار خود را انتخاب و درخواست را ثبت می‌کند
+   * مرحله ۲ (کارگزار): کارگزار خریدار درخواست را تأیید می‌کند — تأیید او
+   * به معنای قفل اعتبارش است و کد رهگیری صادر می‌شود.
+   */
+  const confirmPurchase = async () => {
+    setSubmitError("");
+
+    const userId = localStorage.getItem("userId");
+
+    if (!userId) {
+      setSubmitError("برای ثبت درخواست خرید ابتدا وارد حساب خود شوید.");
+      return;
+    }
+
+    if (!brokerId) {
+      setSubmitError("کارگزار خود را انتخاب کنید.");
+      return;
+    }
+
+    if (!qty || quantityError) {
+      setSubmitError("مقدار معامله را درست وارد کنید.");
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+
+      const result = await createPurchaseRequest(id ?? "", {
+        userId,
+        brokerId,
+        quantity: qty,
+      });
+
+      setTrackingCode(result?.trackingCode || offeringCode(id ?? ""));
+      setShowConfirm(false);
+      setDone(true);
+    } catch (err) {
+      console.error("Purchase request failed:", err);
+
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : "ثبت درخواست خرید با خطا مواجه شد. دوباره تلاش کنید.";
+
+      setSubmitError(message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const quickChips = useMemo(() => {
@@ -571,8 +649,10 @@ export default function OfferingDetail() {
                     </div>
 
                     <p className="m-steps-note">
-                      ادامه فرایند: تأیید عرضه‌کننده ← تسویه از طریق کیف پول تالار ←
-                      تحویل در {formatNumber(offering.deliveryTimeInDays)} روز کاری.
+                      درخواست شما برای کارگزار انتخابی ارسال شد. پس از
+                      <b> تأیید کارگزار (قفل اعتبار) </b>
+                      معامله نهایی و کد رهگیری فعال می‌شود. وضعیت را از بخش
+                      «خریدهای من» در پنل کاربری دنبال کنید.
                     </p>
                   </div>
                 ) : (
@@ -616,6 +696,58 @@ export default function OfferingDetail() {
                       </p>
                     )}
 
+                    {/* انتخاب کارگزار خریدار — تأیید او به معنای قفل اعتبار است */}
+                    <label
+                      className="auth-label"
+                      htmlFor="brokerSelect"
+                      style={{ marginTop: 14, display: "block" }}
+                    >
+                      کارگزار شما
+                    </label>
+
+                    <div className="auth-field">
+                      <select
+                        id="brokerSelect"
+                        value={brokerId}
+                        onChange={(event) => {
+                          setBrokerId(event.target.value);
+                          if (submitError) setSubmitError("");
+                        }}
+                        style={{
+                          border: "none",
+                          outline: "none",
+                          background: "transparent",
+                          padding: "13px 14px",
+                          fontSize: 14,
+                          fontWeight: 700,
+                          color: "var(--ink)",
+                          width: "100%",
+                          cursor: "pointer",
+                          fontFamily: "inherit",
+                        }}
+                      >
+                        <option value="" disabled>
+                          {brokersLoading
+                            ? "در حال دریافت کارگزارها..."
+                            : "کارگزار خود را انتخاب کنید"}
+                        </option>
+
+                        {brokers.map((broker) => (
+                          <option key={broker.id} value={broker.id}>
+                            {broker.name} {broker.lastName} (
+                            {broker.countOfSuccessBrokerage ?? 0} معامله موفق)
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {submitError && (
+                      <p className="auth-error" style={{ marginTop: 10 }}>
+                        <AlertTriangle className="ic" />
+                        {submitError}
+                      </p>
+                    )}
+
                     <div className="calc">
                       <div className="kv">
                         مبلغ پایه معامله
@@ -645,7 +777,12 @@ export default function OfferingDetail() {
                       <button
                         type="button"
                         className="btn btn-primary"
-                        disabled={!qty || Boolean(quantityError)}
+                        disabled={
+                          !qty ||
+                          Boolean(quantityError) ||
+                          !brokerId ||
+                          submitting
+                        }
                         onClick={() => setShowConfirm(true)}
                       >
                         ادامه و تأیید معامله
@@ -733,8 +870,9 @@ export default function OfferingDetail() {
               type="button"
               className="btn btn-primary"
               onClick={confirmPurchase}
+              disabled={submitting}
             >
-              تأیید و ثبت معامله
+              {submitting ? "در حال ثبت درخواست..." : "تأیید و ثبت درخواست خرید"}
             </button>
           </div>
         </div>

@@ -3,7 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   Coins,
   Gavel,
+  LayoutDashboard,
   LogIn,
+  LogOut,
   Package,
   Search,
   Sprout,
@@ -179,6 +181,38 @@ export default function Market() {
   const [error, setError] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
+
+  /*
+   * وضعیت لاگین کاربر:
+   * - اگر توکن موجود باشد، مسیر داشبورد متناسب با نقش و دکمه خروج نمایش داده می‌شود
+   * - نقش از localStorage خوانده می‌شود (بعد از ثبت‌نام هم بروز می‌شود)
+   */
+  const [isLoggedIn, setIsLoggedIn] = useState(
+    () => Boolean(localStorage.getItem("accessToken")),
+  );
+
+  const userRole = localStorage.getItem("userRole") ?? "";
+  const dashboardPath =
+    userRole.toLowerCase() === "broker"
+      ? "/broker"
+      : userRole.toLowerCase() === "customer"
+        ? "/seller/dashboard"
+        : userRole.toLowerCase() === "notset" || userRole === ""
+          ? "/market"
+          : "/market";
+
+  useEffect(() => {
+    setIsLoggedIn(Boolean(localStorage.getItem("accessToken")));
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("userRole");
+    setIsLoggedIn(false);
+    navigate("/login", { replace: true });
+  };
 
   /* تیک هر ثانیه برای شمارش معکوس زنده */
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -369,30 +403,59 @@ export default function Market() {
               <span>تابلوی بازار</span>
             </span>
 
-            <Link to="/login" title="ورود">
-              <span className="hnav-item">
-                <LogIn />
-                <span>ورود</span>
-              </span>
-            </Link>
+            {/* وضعیت لاگین — اگر توکن موجود است داشبورد و خروج، وگرنه ورود */}
+            {isLoggedIn ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => navigate(dashboardPath)}
+                  className="hnav-item"
+                  title="رفتن به داشبورد شما"
+                >
+                  <LayoutDashboard />
+                  <span>داشبورد من</span>
+                </button>
 
-            <button
-              type="button"
-              onClick={() => navigate("/broker/register")}
-              className="hnav-item"
-            >
-              <UserPlus />
-              <span>ثبت‌نام کارگزار</span>
-            </button>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="hnav-item"
+                  title="خروج از حساب"
+                >
+                  <LogOut />
+                  <span>خروج</span>
+                </button>
+              </>
+            ) : (
+              <Link to="/login" title="ورود">
+                <span className="hnav-item">
+                  <LogIn />
+                  <span>ورود</span>
+                </span>
+              </Link>
+            )}
 
-            <button
-              type="button"
-              onClick={() => navigate("/customer/register")}
-              className="btn btn-primary"
-              style={{ marginInlineStart: 8 }}
-            >
-              ورود به بازار به‌عنوان مشتری
-            </button>
+            {!isLoggedIn && (
+              <button
+                type="button"
+                onClick={() => navigate("/broker/register")}
+                className="hnav-item"
+              >
+                <UserPlus />
+                <span>ثبت‌نام کارگزار</span>
+              </button>
+            )}
+
+            {!isLoggedIn && (
+              <button
+                type="button"
+                onClick={() => navigate("/customer/register")}
+                className="btn btn-primary"
+                style={{ marginInlineStart: 8 }}
+              >
+                ورود به بازار به‌عنوان مشتری
+              </button>
+            )}
           </nav>
         </div>
 

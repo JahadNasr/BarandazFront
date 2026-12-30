@@ -109,3 +109,74 @@ export const sendOfferingRequestToBroker = async (
 
   return response.data;
 };
+
+/* =========================
+   Purchase Requests (کارتابل خرید کارگزار)
+   طبق فرایند مصوب: خریدار درخواست می‌دهد، کارگزار تأیید می‌کند (قفل اعتبار)
+========================= */
+
+export interface BrokerPurchaseRequest {
+  id: string;
+  offeringId: string;
+  productName: string;
+  supplierName: string | null;
+  buyerName: string | null;
+  quantity: number;
+  unitPrice: number;
+  totalAmount: number;
+  status: string;
+  trackingCode: string;
+  createdAt: string;
+}
+
+export interface ApprovePurchaseResult {
+  transactionId: string;
+  trackingCode: string;
+  lockedAmount: number;
+}
+
+export const getBrokerPurchaseRequests = async (
+  userId: string,
+): Promise<BrokerPurchaseRequest[]> => {
+  const response = await api.get<BrokerPurchaseRequest[]>(
+    "/Brokers/purchase-requests",
+    {
+      params: {
+        UserId: userId,
+      },
+    },
+  );
+
+  return response.data;
+};
+
+export const approvePurchaseRequest = async (
+  userId: string,
+  transactionId: string,
+): Promise<ApprovePurchaseResult> => {
+  const response = await api.post<ApprovePurchaseResult>(
+    "/Brokers/purchase-requests/approve",
+    {
+      userId,
+      transactionId,
+    },
+  );
+
+  const data = response.data;
+
+  if (data && typeof data === "object" && "value" in data) {
+    return (data as { value: ApprovePurchaseResult }).value;
+  }
+
+  return data;
+};
+
+export const rejectPurchaseRequest = async (
+  userId: string,
+  transactionId: string,
+): Promise<void> => {
+  await api.post("/Brokers/purchase-requests/reject", {
+    userId,
+    transactionId,
+  });
+};

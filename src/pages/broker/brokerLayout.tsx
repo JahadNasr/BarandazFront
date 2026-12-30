@@ -6,6 +6,7 @@ import {
   User,
   ClipboardList,
   Flame,
+  ShoppingBag,
   Wallet,
   History,
 } from "lucide-react";
@@ -25,6 +26,11 @@ const menuItems = [
     title: "درخواست های عرضه",
     icon: ClipboardList,
     path: "/broker/requests",
+  },
+  {
+    title: "درخواست‌های خرید",
+    icon: ShoppingBag,
+    path: "/broker/purchase-requests",
   },
   {
     title: "عرضه های فعال",

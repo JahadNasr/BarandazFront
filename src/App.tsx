@@ -18,6 +18,7 @@ import SellerModificationOfferings from "./pages/seller/SellerModificationOfferi
 import SellerWalletPage from "./pages/seller/SellerWallet";
 import CreateOffering from "./pages/seller/createOffering";
 import SelectBroker from "./pages/seller/selectBroker";
+import SellerPurchases from "./pages/seller/sellerPurchases";
 
 // Broker
 import BrokerLayout from "./pages/broker/brokerLayout";
@@ -27,6 +28,7 @@ import BrokerRequests from "./pages/broker/brokerRequests";
 import BrokerActiveOfferings from "./pages/broker/brokerActiveOfferings";
 import BrokerWallet from "./pages/broker/brokerWallet";
 import BrokerHistory from "./pages/broker/brokerHistory";
+import BrokerPurchaseRequests from "./pages/broker/brokerPurchaseRequests";
 
 function App() {
   return (
@@ -99,6 +101,10 @@ function App() {
         {/* Wallet */}
 
         <Route path="wallet" element={<SellerWalletPage />} />
+
+        {/* خریدهای من (درخواست‌های خرید ثبت‌شده توسط مشتری) */}
+
+        <Route path="purchases" element={<SellerPurchases />} />
       </Route>
 
       {/* ================= BROKER ================= */}
@@ -109,6 +115,11 @@ function App() {
         <Route path="profile" element={<BrokerProfile />} />
 
         <Route path="requests" element={<BrokerRequests />} />
+
+        <Route
+          path="purchase-requests"
+          element={<BrokerPurchaseRequests />}
+        />
 
         <Route path="active-offerings" element={<BrokerActiveOfferings />} />
 
